@@ -30,7 +30,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="bg-zinc-50 text-zinc-900 min-h-screen antialiased selection:bg-zinc-900 selection:text-white">
+      <body className="bg-[#FAFAFB] text-[#101828] min-h-screen antialiased selection:bg-[#1D4ED8] selection:text-white">
         {children}
       </body>
     </html>

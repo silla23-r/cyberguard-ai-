@@ -1,9 +1,9 @@
 export const LANGUAGES = [
   { code: "en", label: "English (India)", flag: "🇮🇳" },
-  { code: "hi", label: "हिंदी (Hindi)", flag: "🇮🇳" },
-  { code: "te", label: "తెలుగు (Telugu)", flag: "🇮🇳" },
-  { code: "ta", label: "தமிழ் (Tamil)", flag: "🇮🇳" },
-  { code: "bn", label: "বাংলা (Bengali)", flag: "🇮🇳" },
+  { code: "hi", label: "हिंदी", flag: "🇮🇳" },
+  { code: "te", label: "తెలుగు", flag: "🇮🇳" },
+  { code: "ta", label: "தமிழ்", flag: "🇮🇳" },
+  { code: "bn", label: "বাংলা", flag: "🇮🇳" },
 ];
 
 export const EMERGENCY_CONTACTS = {

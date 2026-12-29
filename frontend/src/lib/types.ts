@@ -55,6 +55,9 @@ export interface RiskVerdict {
   reasoning: string[];
   actionable_advisory: string;
   safety_checklist: string[];
+  evidence_sha256_hash?: string | null;
+  verification_url?: string | null;
+  section_65b_certified?: boolean;
 }
 
 export interface AgentStep {

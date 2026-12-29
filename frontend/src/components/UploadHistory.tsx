@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { History, Image as ImageIcon, Mic, Package, FileText, MessageCircle, Layers, Trash2, X } from "lucide-react";
+import { Image as ImageIcon, Mic, Package, FileText, MessageCircle, Layers, Trash2, X } from "lucide-react";
 import { UploadHistoryItem, UploadModality } from "@/lib/types";
 import { getTranslation } from "@/lib/translations";
 
@@ -24,18 +24,18 @@ function formatBytes(bytes?: number): string | null {
 function renderModalityIcon(type: UploadModality) {
   switch (type) {
     case "image":
-      return <ImageIcon className="w-4 h-4 text-zinc-600" />;
+      return <ImageIcon className="w-4 h-4 text-[#475467]" />;
     case "audio":
-      return <Mic className="w-4 h-4 text-zinc-600" />;
+      return <Mic className="w-4 h-4 text-[#475467]" />;
     case "apk":
-      return <Package className="w-4 h-4 text-zinc-600" />;
+      return <Package className="w-4 h-4 text-[#475467]" />;
     case "whatsapp":
-      return <MessageCircle className="w-4 h-4 text-zinc-600" />;
+      return <MessageCircle className="w-4 h-4 text-[#475467]" />;
     case "multimodal":
-      return <Layers className="w-4 h-4 text-zinc-600" />;
+      return <Layers className="w-4 h-4 text-[#475467]" />;
     case "text":
     default:
-      return <FileText className="w-4 h-4 text-zinc-600" />;
+      return <FileText className="w-4 h-4 text-[#475467]" />;
   }
 }
 
@@ -50,14 +50,16 @@ export const UploadHistory: React.FC<UploadHistoryProps> = ({
   const t = getTranslation(currentLang);
 
   return (
-    <section className="bg-white rounded-xl border border-zinc-200 p-5 sm:p-6 space-y-4">
+    <section
+      id="history-section"
+      className="border border-[#E4E7EC] rounded-[12px] bg-white p-6 space-y-4"
+    >
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <History className="w-4 h-4 text-zinc-500" />
-          <h3 className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+        <div className="flex items-center gap-2.5">
+          <h2 className="font-display font-semibold text-[18px] tracking-[-0.02em] text-[#101828] m-0">
             {t.history.heading}
-          </h3>
-          <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600 border border-zinc-200 tabular-nums">
+          </h2>
+          <span className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-[#FAFAFB] text-[#475467] border border-[#E4E7EC] tabular-nums">
             {items.length}
           </span>
         </div>
@@ -66,7 +68,7 @@ export const UploadHistory: React.FC<UploadHistoryProps> = ({
           <button
             type="button"
             onClick={onClearAll}
-            className="text-xs text-zinc-500 hover:text-zinc-900 inline-flex items-center gap-1 transition cursor-pointer"
+            className="text-xs font-medium text-[#475467] hover:text-[#101828] inline-flex items-center gap-1.5 transition cursor-pointer bg-transparent border-0 p-0"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>{t.history.clearAll}</span>
@@ -75,7 +77,7 @@ export const UploadHistory: React.FC<UploadHistoryProps> = ({
       </div>
 
       {items.length === 0 ? (
-        <p className="text-xs sm:text-sm text-zinc-500 py-3 px-4 rounded-lg bg-zinc-50 border border-zinc-200/70">
+        <p className="text-sm text-[#475467] py-4 px-4 rounded-[8px] bg-[#FAFAFB] border border-[#E4E7EC]">
           {t.history.empty}
         </p>
       ) : (
@@ -86,10 +88,10 @@ export const UploadHistory: React.FC<UploadHistoryProps> = ({
             const sizeLabel = formatBytes(item.fileSizeBytes);
             const severityBadgeClass =
               verdict.severity === "DANGER"
-                ? "bg-red-50 text-red-800 border border-red-200"
+                ? "bg-[#FEE4E2] text-[#B42318]"
                 : verdict.severity === "CAUTION"
-                ? "bg-amber-50 text-amber-800 border border-amber-200"
-                : "bg-emerald-50 text-emerald-800 border border-emerald-200";
+                ? "bg-[#FEF0C7] text-[#B54708]"
+                : "bg-[#D1FADF] text-[#027A48]";
 
             return (
               <div
@@ -103,10 +105,10 @@ export const UploadHistory: React.FC<UploadHistoryProps> = ({
                     onSelect(item);
                   }
                 }}
-                className={`group flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-lg border transition cursor-pointer ${
+                className={`group flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-[8px] border transition cursor-pointer ${
                   isSelected
-                    ? "border-zinc-900 bg-zinc-50"
-                    : "border-zinc-200 bg-white hover:border-zinc-400 hover:bg-zinc-50/60"
+                    ? "border-[#1D4ED8] bg-blue-50/30"
+                    : "border-[#E4E7EC] bg-white hover:border-[#D0D5DD] hover:bg-[#FAFAFB]"
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -114,46 +116,44 @@ export const UploadHistory: React.FC<UploadHistoryProps> = ({
                     <img
                       src={item.previewThumbnail}
                       alt={item.inputLabel}
-                      className="w-10 h-10 rounded-md border border-zinc-200 object-cover shrink-0 bg-zinc-100"
+                      className="w-10 h-10 rounded-[6px] border border-[#E4E7EC] object-cover shrink-0 bg-[#FAFAFB]"
                     />
                   ) : (
-                    <div className="w-10 h-10 rounded-md bg-zinc-100 border border-zinc-200 flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-[6px] bg-[#FAFAFB] border border-[#E4E7EC] flex items-center justify-center shrink-0">
                       {renderModalityIcon(item.inputType)}
                     </div>
                   )}
 
                   <div className="min-w-0 space-y-0.5">
                     <div className="flex items-center gap-2 min-w-0">
-                      <p className="text-sm font-medium text-zinc-900 truncate">
+                      <p className="text-sm font-medium text-[#101828] truncate">
                         {item.inputLabel}
                       </p>
-                      <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-zinc-600 shrink-0">
+                      <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-[#FAFAFB] border border-[#E4E7EC] text-[#475467] shrink-0">
                         {item.inputType}
                       </span>
                       {sizeLabel && (
-                        <span className="text-[11px] font-mono text-zinc-400 shrink-0 hidden md:inline">
+                        <span className="text-[11px] font-mono text-[#475467] shrink-0 hidden md:inline">
                           {sizeLabel}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-zinc-500 truncate">
+                    <p className="text-xs text-[#475467] truncate">
                       <span>{item.uploadedAt}</span>
-                      <span className="mx-1.5 text-zinc-300">·</span>
-                      <span className="text-zinc-600">
-                        {verdict.scam_archetype.replace(/_/g, " ")}
-                      </span>
+                      <span className="mx-1.5 text-[#D0D5DD]">·</span>
+                      <span>{verdict.scam_archetype.replace(/_/g, " ")}</span>
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0 sm:pl-0">
+                <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
                   <span
-                    className={`text-[11px] px-2 py-0.5 rounded font-semibold tabular-nums ${severityBadgeClass}`}
+                    className={`text-[12px] px-2.5 py-0.5 rounded-full font-semibold tabular-nums ${severityBadgeClass}`}
                   >
                     {verdict.risk_score}/100 · {verdict.severity}
                   </span>
 
-                  <span className="text-xs font-medium text-zinc-600 group-hover:text-zinc-900">
+                  <span className="text-xs font-medium text-[#1D4ED8] group-hover:text-[#1E3A8A]">
                     {t.history.viewItem}
                   </span>
 
@@ -164,7 +164,7 @@ export const UploadHistory: React.FC<UploadHistoryProps> = ({
                       e.stopPropagation();
                       onRemove(item.id);
                     }}
-                    className="p-1 rounded text-zinc-400 hover:text-zinc-900 hover:bg-zinc-200/60 transition cursor-pointer"
+                    className="p-1 rounded text-[#475467] hover:text-[#101828] hover:bg-[#E4E7EC]/60 transition cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>

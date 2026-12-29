@@ -1,19 +1,26 @@
 export type SupportedLanguage = "en" | "hi" | "te" | "ta" | "bn";
 
 export interface TranslationDict {
+  nav: {
+    scan: string;
+    history: string;
+    guardian: string;
+  };
   header: {
     subtitle: string;
     helpline: string;
   };
   hero: {
-    badge: string;
-    title1: string;
-    titleHighlight: string;
-    title2: string;
+    title: string;
     desc: string;
-    badgeOcr: string;
-    badgeQr: string;
-    badgeAudio: string;
+  };
+  steps: {
+    uploadTitle: string;
+    uploadDesc: string;
+    verifyTitle: string;
+    verifyDesc: string;
+    actTitle: string;
+    actDesc: string;
   };
   upload: {
     tabImage: string;
@@ -21,6 +28,7 @@ export interface TranslationDict {
     tabApk: string;
     tabText: string;
     tabWhatsapp: string;
+    chooseFile: string;
     dropImagePrompt: string;
     dropImageHint: string;
     dropAudioPrompt: string;
@@ -56,10 +64,11 @@ export interface TranslationDict {
   threat: {
     riskScoreLabel: string;
     downloadReport: string;
-    generatingPdf: string;
     listenAdvisory: string;
     playingAudio: string;
-    advisoryHeading: string;
+    verifySeal: string;
+    newScan: string;
+    resultBreadcrumb: string;
   };
   actions: {
     actionsHeading: string;
@@ -74,7 +83,6 @@ export interface TranslationDict {
     detectedBrand: string;
     urlAnalysis: string;
     upiAnalysis: string;
-    audioAnalysis: string;
     flags: string;
   };
   history: {
@@ -91,32 +99,40 @@ export interface TranslationDict {
 
 export const translations: Record<SupportedLanguage, TranslationDict> = {
   en: {
+    nav: {
+      scan: "Scan",
+      history: "History",
+      guardian: "Guardian",
+    },
     header: {
       subtitle: "Multimodal Fraud & Scam Defense",
       helpline: "1930 Helpline",
     },
     hero: {
-      badge: "Protecting Citizens Against Financial Extortion",
-      title1: "Never Fall for a ",
-      titleHighlight: "Digital Arrest or UPI Scam",
-      title2: " Again.",
-      desc: "Upload a suspicious screenshot, scan a payment QR code, or upload a threatening call recording. Our multi-agent AI verifies registries in real time and compiles an official cybercrime report.",
-      badgeOcr: "Screenshot OCR",
-      badgeQr: "UPI Collect QR Decoder",
-      badgeAudio: "Call Threat Acoustic Analysis",
+      title: "Check it before you pay, tap or reply.",
+      desc: "Spot digital arrest, UPI and APK scams, and get an official-style cybercrime report.",
+    },
+    steps: {
+      uploadTitle: "Upload",
+      uploadDesc: "Add a screenshot, APK, QR code, call recording or message.",
+      verifyTitle: "Verify",
+      verifyDesc: "AI agents check registries and inspect the evidence.",
+      actTitle: "Act",
+      actDesc: "Get a risk score, next steps and a cybercrime report.",
     },
     upload: {
       tabImage: "Screenshot / QR",
-      tabAudio: "Call Recording",
+      tabAudio: "Call recording",
       tabApk: "APK / File",
-      tabText: "Pasted Message",
-      tabWhatsapp: "WhatsApp Bot",
-      dropImagePrompt: "Click to upload or drag & drop suspicious screenshot or payment QR",
-      dropImageHint: "Supports PNG, JPG, WEBP (Max 10MB)",
-      dropAudioPrompt: "Upload suspicious call recording or audio note",
-      dropAudioHint: "Supports MP3, WAV, M4A, OGG (Max 25MB)",
-      dropApkPrompt: "Upload suspicious Android .apk file sent via WhatsApp or SMS",
-      dropApkHint: "Safely unpacks manifest permissions without executing (Max 25MB)",
+      tabText: "Message",
+      tabWhatsapp: "WhatsApp bot",
+      chooseFile: "Choose file",
+      dropImagePrompt: "Drop a suspicious screenshot or payment QR",
+      dropImageHint: "PNG, JPG or WEBP, up to 10 MB",
+      dropAudioPrompt: "Drop a suspicious call recording or audio note",
+      dropAudioHint: "MP3, WAV, M4A or OGG, up to 25 MB",
+      dropApkPrompt: "Drop a suspicious Android .apk file",
+      dropApkHint: "Safely unpacks manifest permissions without executing, up to 25 MB",
       apkPresetsLabel: "Quick Test APKs:",
       apkPresetRto: "RTO Challan APK",
       apkPresetSbi: "SBI KYC APK",
@@ -124,9 +140,9 @@ export const translations: Record<SupportedLanguage, TranslationDict> = {
       apkPresetFedex: "FedEx Parcel APK",
       apkPresetSafe: "Safe Calculator APK",
       pastePlaceholder: "Paste suspicious SMS, WhatsApp message, email, or UPI request note here...",
-      scanButton: "Scan & Analyze with CyberGuard",
-      scanningButton: "Analyzing submission...",
-      changeFile: "Click to change file",
+      scanButton: "Scan and analyse",
+      scanningButton: "Scanning...",
+      changeFile: "Choose another file",
       waTitle: "WhatsApp Bot Scam Interceptor Simulator",
       waSubtitle: "Simulate incoming WhatsApp scam messages and auto-trigger safety actions.",
       waPresetsLabel: "Quick Test Presets:",
@@ -135,76 +151,84 @@ export const translations: Record<SupportedLanguage, TranslationDict> = {
       waPresetArrest: "Digital Arrest Threat",
       waPresetApk: "RTO / KYC APK",
       waPlaceholder: "Type or select a suspicious WhatsApp message...",
-      waSendBtn: "Simulate Message",
-      waAnalyzingBtn: "Analyzing...",
-      waBlockedBadge: "Threat Neutralized - Sender Blocked",
+      waSendBtn: "Simulate message",
+      waAnalyzingBtn: "Analysing...",
+      waBlockedBadge: "Threat neutralized - Sender blocked",
       waBlockBtn: "1-Tap Block Fraudster",
       waBlockingBtn: "Blocking...",
       waSafeBadge: "Message Safe - No Extortion Detected",
       waDangerBadge: "High Danger Scam Detected",
     },
     threat: {
-      riskScoreLabel: "Risk Score",
-      downloadReport: "Download Cybercrime PDF Report",
-      generatingPdf: "Generating Official Report...",
-      listenAdvisory: "Listen Audio Advisory",
-      playingAudio: "Playing Advisory...",
-      advisoryHeading: "AI Safety Advisory",
+      riskScoreLabel: "Risk score out of 100",
+      downloadReport: "Download cybercrime PDF",
+      listenAdvisory: "Listen to advice",
+      playingAudio: "Stop advice",
+      verifySeal: "Verify 65B seal",
+      newScan: "New scan",
+      resultBreadcrumb: "Scan result",
     },
     actions: {
-      actionsHeading: "Immediate Protective Actions",
+      actionsHeading: "Do this now",
       emergencyHeading: "Emergency Cyber Helpline",
-      emergencySub: "If you transferred money or shared your OTP:",
+      emergencySub: "If money or an OTP was shared:",
       dialHelpline: "Dial 1930",
       nationalPortal: "cybercrime.gov.in",
     },
     evidence: {
-      evidenceHeading: "Forensic Evidence & Findings",
+      evidenceHeading: "Evidence",
       noEvidence: "No forensic anomalies identified.",
       detectedBrand: "Impersonated Identity",
-      urlAnalysis: "URL / Domain Analysis",
-      upiAnalysis: "UPI Payment Analysis",
-      audioAnalysis: "Acoustic Threat Analysis",
+      urlAnalysis: "URL / Domain",
+      upiAnalysis: "UPI VPA",
       flags: "Detected Threat Flags",
     },
     history: {
       heading: "Upload History",
-      empty: "No uploads scanned yet. Your analyzed screenshots, APKs, call recordings, and messages will appear here.",
-      clearAll: "Clear History",
+      empty: "No uploads scanned yet. Your analysed screenshots, APKs, call recordings and messages will appear here.",
+      clearAll: "Clear history",
       viewItem: "View",
     },
     footer: {
-      desc: "Dedicated to protecting citizens against digital extortion, fake parcel scams, and UPI collect fraud.",
-      legal: "Official Indian Cyber Crime Reporting: Dial 1930 or visit cybercrime.gov.in",
+      desc: "Dedicated to protecting citizens against digital arrest, fake APK extortion, and UPI fraud.",
+      legal: "National Cyber Crime Helpline: Dial 1930 or visit cybercrime.gov.in",
     },
   },
   hi: {
+    nav: {
+      scan: "स्कैन",
+      history: "इतिहास",
+      guardian: "गार्जियन",
+    },
     header: {
       subtitle: "मल्टीमॉडल फ्रॉड एवं स्कैम सुरक्षा",
       helpline: "1930 हेल्पलाइन",
     },
     hero: {
-      badge: "वित्तीय जबरन वसूली से नागरिकों की सुरक्षा",
-      title1: "कभी भी ",
-      titleHighlight: "डिजिटल अरेस्ट या UPI फ्रॉड",
-      title2: " के शिकार न बनें।",
-      desc: "संदिग्ध स्क्रीनशॉट, पेमेंट QR कोड या धमकी भरे कॉल की रिकॉर्डिंग अपलोड करें। हमारा मल्टी-एजेंट AI तुरंत जांच करता है और आधिकारिक साइबर अपराध रिपोर्ट तैयार करता है।",
-      badgeOcr: "स्क्रीनशॉट OCR",
-      badgeQr: "UPI कलेक्ट QR डिकोडर",
-      badgeAudio: "कॉल धमकी ध्वनि विश्लेषण",
+      title: "भुगतान, टैप या जवाब देने से पहले जांचें।",
+      desc: "डिजिटल अरेस्ट, UPI और APK स्कैम की तुरंत पहचान करें और आधिकारिक साइबर अपराध रिपोर्ट प्राप्त करें।",
+    },
+    steps: {
+      uploadTitle: "अपलोड करें",
+      uploadDesc: "संदिग्ध स्क्रीनशॉट, APK, QR कोड, कॉल रिकॉर्डिंग या संदेश जोड़ें।",
+      verifyTitle: "सत्यापित करें",
+      verifyDesc: "AI एजेंट तुरंत रजिस्ट्री की जांच और साक्ष्य का विश्लेषण करते हैं।",
+      actTitle: "कार्रवाई करें",
+      actDesc: "जोखिम स्कोर, अगले सुरक्षा कदम और साइबर अपराध रिपोर्ट प्राप्त करें।",
     },
     upload: {
       tabImage: "स्क्रीनशॉट / QR",
       tabAudio: "कॉल रिकॉर्डिंग",
       tabApk: "APK / फ़ाइल",
-      tabText: "मैसेज पेस्ट करें",
+      tabText: "मैसेज",
       tabWhatsapp: "व्हाट्सएप बॉट",
-      dropImagePrompt: "संदिग्ध स्क्रीनशॉट या QR कोड अपलोड करने के लिए क्लिक करें या ड्रैग करें",
-      dropImageHint: "PNG, JPG, WEBP समर्थित (अधिकतम 10MB)",
-      dropAudioPrompt: "संदिग्ध कॉल रिकॉर्डिंग या ऑडियो नोट अपलोड करें",
-      dropAudioHint: "MP3, WAV, M4A, OGG समर्थित (अधिकतम 25MB)",
-      dropApkPrompt: "व्हाट्सएप या SMS से मिली संदिग्ध Android .apk फ़ाइल अपलोड करें",
-      dropApkHint: "फ़ाइल को चलाए बिना सुरक्षित रूप से अनुमतियों की जांच करता है (अधिकतम 25MB)",
+      chooseFile: "फ़ाइल चुनें",
+      dropImagePrompt: "संदिग्ध स्क्रीनशॉट या पेमेंट QR कोड यहाँ डालें",
+      dropImageHint: "PNG, JPG या WEBP, अधिकतम 10 MB",
+      dropAudioPrompt: "संदिग्ध कॉल रिकॉर्डिंग या ऑडियो नोट यहाँ डालें",
+      dropAudioHint: "MP3, WAV, M4A या OGG, अधिकतम 25 MB",
+      dropApkPrompt: "संदिग्ध Android .apk फ़ाइल यहाँ डालें",
+      dropApkHint: "ऐप चलाए बिना सुरक्षित रूप से अनुमतियों की जांच करता है (अधिकतम 25 MB)",
       apkPresetsLabel: "त्वरित परीक्षण APK उदाहरण:",
       apkPresetRto: "RTO चालान APK",
       apkPresetSbi: "SBI KYC APK",
@@ -212,9 +236,9 @@ export const translations: Record<SupportedLanguage, TranslationDict> = {
       apkPresetFedex: "FedEx पार्सल APK",
       apkPresetSafe: "सुरक्षित कैलकुलेटर APK",
       pastePlaceholder: "संदिग्ध SMS, व्हाट्सएप मैसेज, ईमेल या UPI नोट यहाँ पेस्ट करें...",
-      scanButton: "साइबरगार्ड AI से तुरंत जांच करें",
-      scanningButton: "डेटा और साइबर रिकॉर्ड्स की जांच हो रही है...",
-      changeFile: "फ़ाइल बदलने के लिए क्लिक करें",
+      scanButton: "स्कैन और विश्लेषण करें",
+      scanningButton: "जांच हो रही है...",
+      changeFile: "फ़ाइल बदलें",
       waTitle: "व्हाट्सएप बॉट फ्रॉड सिम्युलेटर",
       waSubtitle: "आने वाले व्हाट्सएप फ्रॉड संदेशों का परीक्षण करें और सुरक्षा अलर्ट प्राप्त करें।",
       waPresetsLabel: "त्वरित परीक्षण उदाहरण:",
@@ -232,27 +256,27 @@ export const translations: Record<SupportedLanguage, TranslationDict> = {
       waDangerBadge: "गंभीर साइबर खतरा पाया गया",
     },
     threat: {
-      riskScoreLabel: "जोखिम स्कोर",
-      downloadReport: "साइबर अपराध PDF रिपोर्ट डाउनलोड करें",
-      generatingPdf: "रिपोर्ट तैयार हो रही है...",
-      listenAdvisory: "ऑडियो चेतावनी सुनें",
-      playingAudio: "ऑडियो चल रहा है...",
-      advisoryHeading: "AI सुरक्षा सलाह",
+      riskScoreLabel: "100 में से जोखिम स्कोर",
+      downloadReport: "साइबर अपराध PDF डाउनलोड करें",
+      listenAdvisory: "सलाह सुनें",
+      playingAudio: "ऑडियो रोकें",
+      verifySeal: "65B सील सत्यापित करें",
+      newScan: "नया स्कैन",
+      resultBreadcrumb: "स्कैन परिणाम",
     },
     actions: {
-      actionsHeading: "तुरंत सुरक्षात्मक कदम उठाएं",
+      actionsHeading: "अभी यह कदम उठाएं",
       emergencyHeading: "आपातकालीन साइबर हेल्पलाइन",
-      emergencySub: "यदि आपने पैसे ट्रांसफर कर दिए हैं या OTP शेयर कर दिया है:",
+      emergencySub: "यदि पैसे या OTP साझा किया गया है:",
       dialHelpline: "1930 डायल करें",
       nationalPortal: "cybercrime.gov.in",
     },
     evidence: {
-      evidenceHeading: "फॉरेंसिक साक्ष्य एवं निष्कर्ष",
+      evidenceHeading: "साक्ष्य",
       noEvidence: "कोई असामान्य खतरा नहीं मिला।",
       detectedBrand: "नकली पहचान / ब्रांड",
-      urlAnalysis: "वेबसाइट / डोमेन विश्लेषण",
-      upiAnalysis: "UPI भुगतान विश्लेषण",
-      audioAnalysis: "आवाज़ एवं धमकी विश्लेषण",
+      urlAnalysis: "URL / डोमेन",
+      upiAnalysis: "UPI VPA",
       flags: "पहचाने गए खतरे",
     },
     history: {
@@ -262,37 +286,45 @@ export const translations: Record<SupportedLanguage, TranslationDict> = {
       viewItem: "देखें",
     },
     footer: {
-      desc: "डिजिटल अरेस्ट, फर्जी कूरियर पार्सल और UPI फ्रॉड से नागरिकों की सुरक्षा के लिए समर्पित।",
-      legal: "भारत सरकार राष्ट्रीय साइबर अपराध रिपोर्टिंग: 1930 डायल करें या cybercrime.gov.in पर जाएं",
+      desc: "डिजिटल अरेस्ट, फर्जी APK और UPI फ्रॉड से नागरिकों की सुरक्षा के लिए समर्पित।",
+      legal: "राष्ट्रीय साइबर अपराध हेल्पलाइन: 1930 डायल करें या cybercrime.gov.in पर जाएं",
     },
   },
   te: {
+    nav: {
+      scan: "స్కాన్",
+      history: "చరిత్ర",
+      guardian: "గార్డియన్",
+    },
     header: {
-      subtitle: "మల్టీమోడల్ సైబర్ మోసాల రక్షణ వ్యవస్థ",
+      subtitle: "మల్టీమోడల్ సైబర్ మోసాల రక్షణ",
       helpline: "1930 హెల్ప్‌లైన్",
     },
     hero: {
-      badge: "ఆర్థిక బెదిరింపుల నుండి పౌరుల రక్షణ",
-      title1: "ఇకపై ఎప్పటికీ ",
-      titleHighlight: "డిజిటల్ అరెస్ట్ లేదా UPI మోసాలలో",
-      title2: " చిక్కుకోవద్దు.",
-      desc: "అనుమానాస్పద స్క్రీన్‌షాట్, చెల్లింపు QR కోడ్ లేదా బెదిరింపు కాల్ రికార్డింగ్‌ను అప్‌లోడ్ చేయండి. మా AI వ్యవస్థ రియల్ టైమ్‌లో పరిశీలించి అధికారిక సైబర్‌క్రైమ్ నివేదికను అందిస్తుంది.",
-      badgeOcr: "స్క్రీన్‌షాట్ OCR",
-      badgeQr: "UPI కలెక్ట్ QR డీకోడర్",
-      badgeAudio: "కాల్ బెదిరింపు వాయిస్ విశ్లేషణ",
+      title: "చెల్లించే, ట్యాప్ చేసే లేదా రిప్లై ఇచ్చే ముందు తనిఖీ చేయండి.",
+      desc: "డిజిటల్ అరెస్ట్, UPI మరియు APK మోసాలను గుర్తించి అధికారిక సైబర్‌క్రైమ్ నివేదికను పొందండి.",
+    },
+    steps: {
+      uploadTitle: "అప్‌లోడ్",
+      uploadDesc: "స్క్రీన్‌షాట్, APK, QR కోడ్, కాల్ రికార్డింగ్ లేదా సందేశాన్ని జోడించండి.",
+      verifyTitle: "తనిఖీ",
+      verifyDesc: "AI ఏజెంట్లు రిజిస్ట్రీలను తనిఖీ చేసి సాక్ష్యాలను పరిశీలిస్తాయి.",
+      actTitle: "చర్య",
+      actDesc: "రిస్క్ స్కోర్, తదుపరి భద్రతా చర్యలు మరియు సైబర్‌క్రైమ్ నివేదికను పొందండి.",
     },
     upload: {
       tabImage: "స్క్రీన్‌షాట్ / QR",
       tabAudio: "కాల్ రికార్డింగ్",
       tabApk: "APK / ఫైల్",
-      tabText: "సందేశం అతికించండి",
+      tabText: "సందేశం",
       tabWhatsapp: "వాట్సాప్ బాట్",
-      dropImagePrompt: "స్క్రీన్‌షాట్ లేదా QR కోడ్‌ను అప్‌లోడ్ చేయడానికి క్లిక్ చేయండి లేదా డ్రాగ్ చేయండి",
-      dropImageHint: "PNG, JPG, WEBP సపోర్ట్ (గరిష్టంగా 10MB)",
-      dropAudioPrompt: "బెదిరింపు కాల్ రికార్డింగ్ లేదా ఆడియోను అప్‌లోడ్ చేయండి",
-      dropAudioHint: "MP3, WAV, M4A, OGG సపోర్ట్ (గరిష్టంగా 25MB)",
-      dropApkPrompt: "వాట్సాప్ లేదా SMS ద్వారా వచ్చిన అనుమానాస్పద Android .apk ఫైల్‌ను అప్‌లోడ్ చేయండి",
-      dropApkHint: "యాప్ ఇన్‌స్టాల్ చేయకుండా సురక్షితంగా అనుమతులను పరిశీలిస్తుంది (గరిష్టంగా 25MB)",
+      chooseFile: "ఫైల్ ఎంచుకోండి",
+      dropImagePrompt: "అనుమానాస్పద స్క్రీన్‌షాట్ లేదా QR కోడ్‌ను ఉంచండి",
+      dropImageHint: "PNG, JPG లేదా WEBP, గరిష్టంగా 10 MB",
+      dropAudioPrompt: "బెదిరింపు కాల్ రికార్డింగ్ లేదా ఆడియోను ఉంచండి",
+      dropAudioHint: "MP3, WAV, M4A లేదా OGG, గరిష్టంగా 25 MB",
+      dropApkPrompt: "అనుమానాస్పద Android .apk ఫైల్‌ను ఉంచండి",
+      dropApkHint: "యాప్ ఇన్‌స్టాల్ చేయకుండా సురక్షితంగా అనుమతులను పరిశీలిస్తుంది (25 MB వరకు)",
       apkPresetsLabel: "త్వరిత పరీక్ష APK నమూనాలు:",
       apkPresetRto: "RTO చలాన్ APK",
       apkPresetSbi: "SBI KYC APK",
@@ -300,9 +332,9 @@ export const translations: Record<SupportedLanguage, TranslationDict> = {
       apkPresetFedex: "FedEx పార్సెల్ APK",
       apkPresetSafe: "సురక్షిత కాలిక్యులేటర్ APK",
       pastePlaceholder: "అనుమానాస్పద SMS, వాట్సాప్ సందేశం లేదా UPI నోట్‌ను ఇక్కడ పేస్ట్ చేయండి...",
-      scanButton: "సైబర్‌గార్డ్ AI తో స్కాన్ & విశ్లేషించండి",
-      scanningButton: "డేటాను విశ్లేషిస్తోంది...",
-      changeFile: "ఫైల్ మార్చడానికి క్లిక్ చేయండి",
+      scanButton: "స్కాన్ & విశ్లేషించండి",
+      scanningButton: "పరిశీలిస్తోంది...",
+      changeFile: "మరో ఫైల్ ఎంచుకోండి",
       waTitle: "వాట్సాప్ బాట్ మోసాల నిరోధక సిమ్యులేటర్",
       waSubtitle: "వాట్సాప్ మోసపూరిత సందేశాలను పరీక్షించి భద్రతా చర్యలను పొందండి.",
       waPresetsLabel: "త్వరిత నమూనాలు:",
@@ -320,27 +352,27 @@ export const translations: Record<SupportedLanguage, TranslationDict> = {
       waDangerBadge: "తీవ్రమైన సైబర్ మోసం గుర్తించబడింది",
     },
     threat: {
-      riskScoreLabel: "ప్రమాద స్కోర్",
-      downloadReport: "సైబర్‌క్రైమ్ PDF నివేదికను డౌన్‌లోడ్ చేయండి",
-      generatingPdf: "నివేదిక తయారవుతోంది...",
-      listenAdvisory: "ఆడియో హెచ్చరిక వినండి",
-      playingAudio: "ఆడియో ప్లే అవుతోంది...",
-      advisoryHeading: "AI భద్రతా సలహా",
+      riskScoreLabel: "100కి రిస్క్ స్కోర్",
+      downloadReport: "సైబర్‌క్రైమ్ PDF డౌన్‌లోడ్ చేయండి",
+      listenAdvisory: "సలహా వినండి",
+      playingAudio: "ఆడియో ఆపండి",
+      verifySeal: "65B సీల్ తనిఖీ",
+      newScan: "కొత్త స్కాన్",
+      resultBreadcrumb: "స్కాన్ ఫలితం",
     },
     actions: {
-      actionsHeading: "వెంటనే తీసుకోవలసిన రక్షణ చర్యలు",
+      actionsHeading: "ఇప్పుడే ఇలా చేయండి",
       emergencyHeading: "అత్యవసర సైబర్ హెల్ప్‌లైన్",
-      emergencySub: "మీరు డబ్బు పంపినా లేదా OTP షేర్ చేసినా:",
+      emergencySub: "డబ్బు లేదా OTP షేర్ చేసి ఉంటే:",
       dialHelpline: "1930 కి కాల్ చేయండి",
       nationalPortal: "cybercrime.gov.in",
     },
     evidence: {
-      evidenceHeading: "ఫోరెన్సిక్ సాక్ష్యాలు & వివరాలు",
+      evidenceHeading: "సాక్ష్యాలు",
       noEvidence: "ఎటువంటి అనుమానాస్పద అంశాలు లేవు.",
       detectedBrand: "నకిలీ గుర్తింపు",
-      urlAnalysis: "వెబ్‌సైట్ / లింక్ విశ్లేషణ",
-      upiAnalysis: "UPI చెల్లింపు విశ్లేషణ",
-      audioAnalysis: "వాయిస్ & బెదిరింపు విశ్లేషణ",
+      urlAnalysis: "URL / డొమైన్",
+      upiAnalysis: "UPI VPA",
       flags: "గుర్తించిన ప్రమాద హెచ్చరికలు",
     },
     history: {
@@ -350,37 +382,45 @@ export const translations: Record<SupportedLanguage, TranslationDict> = {
       viewItem: "చూడండి",
     },
     footer: {
-      desc: "డిజిటల్ అరెస్ట్, నకిలీ కొరియర్ పార్సెల్ మరియు UPI మోసాల నుండి పౌరులను రక్షించడానికి రూపొందించబడింది.",
-      legal: "భారత ప్రభుత్వం జాతీయ సైబర్ క్రైమ్ హెల్ప్‌లైన్: 1930 డయల్ చేయండి లేదా cybercrime.gov.in సందర్శించండి",
+      desc: "డిజిటల్ అరెస్ట్, నకిలీ APK మరియు UPI మోసాల నుండి పౌరులను రక్షించడానికి రూపొందించబడింది.",
+      legal: "జాతీయ సైబర్ క్రైమ్ హెల్ప్‌లైన్: 1930 డయల్ చేయండి లేదా cybercrime.gov.in సందర్శించండి",
     },
   },
   ta: {
+    nav: {
+      scan: "ஸ்கேன்",
+      history: "வரலாறு",
+      guardian: "கார்டியன்",
+    },
     header: {
-      subtitle: "மல்டிமாடல் மோசடி தடுப்பு பாதுகாப்பு",
+      subtitle: "மல்டிமாடல் மோசடி தடுப்பு",
       helpline: "1930 உதவி எண்",
     },
     hero: {
-      badge: "நிதி மிரட்டல்களில் இருந்து குடிமக்கள் பாதுகாப்பு",
-      title1: "இனி ஒருபோதும் ",
-      titleHighlight: "டிஜிட்டல் கைது அல்லது UPI மோசடியில்",
-      title2: " சிக்காதீர்கள்.",
-      desc: "சந்தேகத்திற்குரிய ஸ்கிரீன்ஷாட், QR குறியீடு அல்லது மிரட்டல் அழைப்புப் பதிவை பதிவேற்றவும். எங்கள் AI உடனடியாக சரிபார்த்து அதிகாரப்பூர்வ சைபர்கிரைம் அறிக்கையை வழங்குகிறது.",
-      badgeOcr: "ஸ்கிரீன்ஷாட் OCR",
-      badgeQr: "UPI QR குறிவிலக்கி",
-      badgeAudio: "அழைப்பு அச்சுறுத்தல் ஒலி பகுப்பாய்வு",
+      title: "பணம் செலுத்தும், தட்டும் அல்லது பதிலளிக்கும் முன் சரிபார்க்கவும்.",
+      desc: "டிஜிட்டல் கைது, UPI மற்றும் APK மோசடிகளைக் கண்டறிந்து அதிகாரப்பூர்வ சைபர்கிரைம் அறிக்கையைப் பெறுங்கள்.",
+    },
+    steps: {
+      uploadTitle: "பதிவேற்றவும்",
+      uploadDesc: "ஸ்கிரீன்ஷாட், APK, QR குறியீடு, அழைப்புப் பதிவு அல்லது செய்தியைச் சேர்க்கவும்.",
+      verifyTitle: "சரிபார்க்கவும்",
+      verifyDesc: "AI முகவர்கள் பதிவுகளைச் சரிபார்த்து சான்றுகளை ஆய்வு செய்கிறார்கள்.",
+      actTitle: "நடவடிக்கை",
+      actDesc: "ஆபத்து மதிப்பெண், அடுத்த படிகள் மற்றும் சைபர்கிரைம் அறிக்கையைப் பெறுங்கள்.",
     },
     upload: {
       tabImage: "ஸ்கிரீன்ஷாட் / QR",
       tabAudio: "அழைப்பு பதிவு",
       tabApk: "APK / கோப்பு",
-      tabText: "செய்தியை ஒட்டுக",
+      tabText: "செய்தி",
       tabWhatsapp: "வாட்ஸ்அப் பாட்",
-      dropImagePrompt: "ஸ்கிரீன்ஷாட் அல்லது QR குறியீட்டை பதிவேற்ற கிளிக் செய்யவும் அல்லது இழுக்கவும்",
-      dropImageHint: "PNG, JPG, WEBP ஆதரிக்கப்படுகிறது (அதிகபட்சம் 10MB)",
-      dropAudioPrompt: "சந்தேகத்திற்குரிய அழைப்பு ஆடியோவை பதிவேற்றவும்",
-      dropAudioHint: "MP3, WAV, M4A, OGG ஆதரிக்கப்படுகிறது (அதிகபட்சம் 25MB)",
-      dropApkPrompt: "வாட்ஸ்அப் அல்லது SMS மூலம் வந்த சந்தேகத்திற்குரிய Android .apk கோப்பை பதிவேற்றவும்",
-      dropApkHint: "செயலியை நிறுவாமல் பாதுகாப்பாக அனுமதிகளைச் சோதிக்கும் (அதிகபட்சம் 25MB)",
+      chooseFile: "கோப்பைத் தேர்ந்தெடுக்கவும்",
+      dropImagePrompt: "சந்தேகத்திற்குரிய ஸ்கிரீன்ஷாட் அல்லது QR குறியீட்டை இடவும்",
+      dropImageHint: "PNG, JPG அல்லது WEBP, அதிகபட்சம் 10 MB",
+      dropAudioPrompt: "சந்தேகத்திற்குரிய அழைப்பு ஆடியோவை இடவும்",
+      dropAudioHint: "MP3, WAV, M4A அல்லது OGG, அதிகபட்சம் 25 MB",
+      dropApkPrompt: "சந்தேகத்திற்குரிய Android .apk கோப்பை இடவும்",
+      dropApkHint: "செயலியை நிறுவாமல் பாதுகாப்பாக அனுமதிகளைச் சோதிக்கும் (25 MB வரை)",
       apkPresetsLabel: "விரைவு சோதனை APK மாதிரிகள்:",
       apkPresetRto: "RTO சலான் APK",
       apkPresetSbi: "SBI KYC APK",
@@ -388,9 +428,9 @@ export const translations: Record<SupportedLanguage, TranslationDict> = {
       apkPresetFedex: "FedEx பார்சல் APK",
       apkPresetSafe: "பாதுகாப்பான கால்குலேட்டர் APK",
       pastePlaceholder: "சந்தேகத்திற்குரிய SMS, வாட்ஸ்அப் செய்தி அல்லது UPI குறிப்பை இங்கே ஒட்டவும்...",
-      scanButton: "சைபர்கார்ட் AI மூலம் ஸ்கேன் செய்து பகுப்பாய்வு செய்க",
-      scanningButton: "பகுப்பாய்வு செய்யப்படுகிறது...",
-      changeFile: "கோப்பை மாற்ற கிளிக் செய்யவும்",
+      scanButton: "ஸ்கேன் செய்து பகுப்பாய்வு செய்க",
+      scanningButton: "ஆராய்கிறது...",
+      changeFile: "கோப்பை மாற்றவும்",
       waTitle: "வாட்ஸ்அப் பாட் மோசடி தடுப்பு மாதிரி",
       waSubtitle: "வாட்ஸ்அப் மோசடி செய்திகளை உருவகப்படுத்தி பாதுகாப்பு நடவடிக்கைகளைத் தூண்டவும்.",
       waPresetsLabel: "விரைவு சோதனை மாதிரிகள்:",
@@ -402,33 +442,33 @@ export const translations: Record<SupportedLanguage, TranslationDict> = {
       waSendBtn: "செய்தி அனுப்புக",
       waAnalyzingBtn: "ஆராய்கிறது...",
       waBlockedBadge: "அச்சுறுத்தல் நீக்கப்பட்டது - எண் தடுக்கப்பட்டது",
-      waBlockBtn: "1-கிளிக்கில் மோசடிக்காரரை தடு (Block)",
+      waBlockBtn: "1-கிளிக்கில் மோசடிக்காரரை தடு",
       waBlockingBtn: "தடுக்கப்படுகிறது...",
       waSafeBadge: "செய்தி பாதுகாப்பானது - அச்சுறுத்தல் இல்லை",
       waDangerBadge: "ஆபத்தான சைபர் மோசடி கண்டறியப்பட்டது",
     },
     threat: {
-      riskScoreLabel: "ஆபத்து மதிப்பெண்",
-      downloadReport: "சைபர்கிரைம் PDF அறிக்கையை பதிவிறக்குக",
-      generatingPdf: "அறிக்கை தயாராகிறது...",
-      listenAdvisory: "ஆடியோ ஆலோசனையைக் கேளுங்கள்",
-      playingAudio: "ஆடியோ இயங்குகிறது...",
-      advisoryHeading: "AI பாதுகாப்பு ஆலோசனை",
+      riskScoreLabel: "100க்கு ஆபத்து மதிப்பெண்",
+      downloadReport: "சைபர்கிரைம் PDF பதிவிறக்குக",
+      listenAdvisory: "ஆலோசனையைக் கேளுங்கள்",
+      playingAudio: "ஆடியோ நிறுத்துக",
+      verifySeal: "65B முத்திரை சரிபார்",
+      newScan: "புதிய ஸ்கேன்",
+      resultBreadcrumb: "ஸ்கேன் முடிவு",
     },
     actions: {
-      actionsHeading: "உடனடி பாதுகாப்பு நடவடிக்கைகள்",
+      actionsHeading: "இப்போது இதைச் செய்யுங்கள்",
       emergencyHeading: "அவசர சைபர் உதவி எண்",
-      emergencySub: "நீங்கள் பணம் அனுப்பியிருந்தால் அல்லது OTP பகிர்ந்திருந்தால்:",
+      emergencySub: "பணம் அல்லது OTP பகிர்ந்திருந்தால்:",
       dialHelpline: "1930 அழைக்கவும்",
       nationalPortal: "cybercrime.gov.in",
     },
     evidence: {
-      evidenceHeading: "தடயவியல் சான்றுகள்",
+      evidenceHeading: "சான்றுகள்",
       noEvidence: "சந்தேகத்திற்குரிய அச்சுறுத்தல்கள் இல்லை.",
       detectedBrand: "போலி அடையாளம்",
-      urlAnalysis: "வலைத்தள பகுப்பாய்வு",
-      upiAnalysis: "UPI கட்டண பகுப்பாய்வு",
-      audioAnalysis: "குரல் மற்றும் ஒலி பகுப்பாய்வு",
+      urlAnalysis: "URL / டொமைன்",
+      upiAnalysis: "UPI VPA",
       flags: "கண்டறியப்பட்ட எச்சரிக்கைகள்",
     },
     history: {
@@ -438,37 +478,45 @@ export const translations: Record<SupportedLanguage, TranslationDict> = {
       viewItem: "பார்க்க",
     },
     footer: {
-      desc: "டிஜிட்டல் கைது, போலி பார்சல் மோசடிகள் மற்றும் UPI மோசடிகளில் இருந்து பொதுமக்களைப் பாதுகாக்க உருவாக்கப்பட்டது.",
-      legal: "இந்திய தேசிய சைபர் கிரைம் உதவி: 1930 அல்லது cybercrime.gov.in பார்க்கவும்",
+      desc: "டிஜிட்டல் கைது, போலி APK மற்றும் UPI மோசடிகளில் இருந்து பொதுமக்களைப் பாதுகாக்க உருவாக்கப்பட்டது.",
+      legal: "தேசிய சைபர் கிரைம் உதவி: 1930 அல்லது cybercrime.gov.in பார்க்கவும்",
     },
   },
   bn: {
+    nav: {
+      scan: "স্ক্যান",
+      history: "ইতিহাস",
+      guardian: "গার্ডিয়ান",
+    },
     header: {
       subtitle: "মাল্টিমোডাল প্রতারণা ও স্ক্যাম সুরক্ষা",
       helpline: "১৯৩০ হেল্পলাইন",
     },
     hero: {
-      badge: "আর্থিক তোলাবাজি থেকে নাগরিকদের সুরক্ষা",
-      title1: "আর কখনোই ",
-      titleHighlight: "ডিজিটাল অ্যারেস্ট বা UPI প্রতারণার",
-      title2: " শিকার হবেন না।",
-      desc: "সন্দেহজনক স্ক্রিনশট, পেমেন্ট QR কোড বা হুমকি দেওয়া কল রেকর্ডিং আপলোড করুন। আমাদের AI তৎক্ষণাৎ তদন্ত করে অফিসিয়াল সাইবার ক্রাইম রিপোর্ট তৈরি করে।",
-      badgeOcr: "স্ক্রিনশট OCR",
-      badgeQr: "UPI QR ডিকোডার",
-      badgeAudio: "কল হুমকি ভয়েস বিশ্লেষণ",
+      title: "টাকা পাঠানো, ট্যাপ বা উত্তর দেওয়ার আগে যাচাই করুন।",
+      desc: "ডিজিটাল অ্যারেস্ট, UPI ও APK স্ক্যাম শনাক্ত করুন এবং অফিসিয়াল সাইবার ক্রাইম রিপোর্ট পান।",
+    },
+    steps: {
+      uploadTitle: "আপলোড",
+      uploadDesc: "একটি স্ক্রিনশট, APK, QR কোড, কল রেকর্ডিং বা মেসেজ যোগ করুন।",
+      verifyTitle: "যাচাই",
+      verifyDesc: "AI এজেন্ট রেজিস্ট্রি পরীক্ষা করে এবং প্রমাণ বিশ্লেষণ করে।",
+      actTitle: "পদক্ষেপ",
+      actDesc: "ঝুঁকি স্কোর, পরবর্তী করণীয় এবং সাইবার ক্রাইম রিপোর্ট পান।",
     },
     upload: {
       tabImage: "স্ক্রিনশট / QR",
       tabAudio: "কল রেকর্ডিং",
       tabApk: "APK / ফাইল",
-      tabText: "মেসেজ পেস্ট করুন",
+      tabText: "মেসেজ",
       tabWhatsapp: "হোয়াটসঅ্যাপ বট",
-      dropImagePrompt: "স্ক্রিনশট বা QR কোড আপলোড করতে ক্লিক করুন বা ড্র্যাগ করুন",
-      dropImageHint: "PNG, JPG, WEBP সমর্থিত (সর্বোচ্চ 10MB)",
-      dropAudioPrompt: "সন্দেহজনক কল রেকর্ডিং বা অডিও আপলোড করুন",
-      dropAudioHint: "MP3, WAV, M4A, OGG সমর্থিত (সর্বোচ্চ 25MB)",
-      dropApkPrompt: "হোয়াটসঅ্যাপ বা SMS থেকে পাওয়া সন্দেহজনক Android .apk ফাইল আপলোড করুন",
-      dropApkHint: "ফাইল না চালিয়েই নিরাপদে বিপজ্জনক পারমিশন পরীক্ষা করে (সর্বোচ্চ 25MB)",
+      chooseFile: "ফাইল বাছুন",
+      dropImagePrompt: "সন্দেহজনক স্ক্রিনশট বা পেমেন্ট QR এখানে রাখুন",
+      dropImageHint: "PNG, JPG বা WEBP, সর্বোচ্চ 10 MB",
+      dropAudioPrompt: "সন্দেহজনক কল রেকর্ডিং বা অডিও এখানে রাখুন",
+      dropAudioHint: "MP3, WAV, M4A বা OGG, সর্বোচ্চ 25 MB",
+      dropApkPrompt: "সন্দেহজনক Android .apk ফাইল এখানে রাখুন",
+      dropApkHint: "অ্যাপ না চালিয়েই নিরাপদে পারমিশন পরীক্ষা করে (সর্বোচ্চ 25 MB)",
       apkPresetsLabel: "দ্রুত পরীক্ষার APK নমুনা:",
       apkPresetRto: "RTO চালান APK",
       apkPresetSbi: "SBI KYC APK",
@@ -476,9 +524,9 @@ export const translations: Record<SupportedLanguage, TranslationDict> = {
       apkPresetFedex: "FedEx পার্সেল APK",
       apkPresetSafe: "নিরাপদ ক্যালকুলেটর APK",
       pastePlaceholder: "সন্দেহজনক SMS, হোয়াটসঅ্যাপ বার্তা বা UPI নোট এখানে পেস্ট করুন...",
-      scanButton: "সাইবারগার্ড AI দিয়ে স্ক্যান ও বিশ্লেষণ করুন",
-      scanningButton: "তথ্য বিশ্লেষণ করা হচ্ছে...",
-      changeFile: "ফাইল পরিবর্তন করতে ক্লিক করুন",
+      scanButton: "স্ক্যান ও বিশ্লেষণ করুন",
+      scanningButton: "বিশ্লেষণ চলছে...",
+      changeFile: "অন্য ফাইল বাছুন",
       waTitle: "হোয়াটসঅ্যাপ বট স্ক্যাম সিমুলেটর",
       waSubtitle: "হোয়াটসঅ্যাপের প্রতারণামূলক বার্তা পরীক্ষা করুন এবং তাৎক্ষণিক নিরাপত্তা সতর্কতা পান।",
       waPresetsLabel: "দ্রুত পরীক্ষার নমুনা:",
@@ -496,27 +544,27 @@ export const translations: Record<SupportedLanguage, TranslationDict> = {
       waDangerBadge: "মারাত্মক সাইবার প্রতারণা চিহ্নিত",
     },
     threat: {
-      riskScoreLabel: "ঝুঁকি স্কোর",
-      downloadReport: "সাইবার ক্রাইম PDF রিপোর্ট ডাউনলোড করুন",
-      generatingPdf: "রিপোর্ট তৈরি হচ্ছে...",
-      listenAdvisory: "অডিও সতর্কতা শুনুন",
-      playingAudio: "অডিও চলছে...",
-      advisoryHeading: "AI নিরাপত্তা নির্দেশিকা",
+      riskScoreLabel: "১০০-এর মধ্যে ঝুঁকি স্কোর",
+      downloadReport: "সাইবার ক্রাইম PDF ডাউনলোড করুন",
+      listenAdvisory: "পরামর্শ শুনুন",
+      playingAudio: "অডিও থামান",
+      verifySeal: "65B সিল যাচাই করুন",
+      newScan: "নতুন স্ক্যান",
+      resultBreadcrumb: "স্ক্যান ফলাফল",
     },
     actions: {
-      actionsHeading: "তাৎক্ষণিক সুরক্ষামূলক পদক্ষেপ",
+      actionsHeading: "এখনই করণীয়",
       emergencyHeading: "জরুরি সাইবার হেল্পলাইন",
-      emergencySub: "আপনি টাকা পাঠিয়ে থাকলে বা OTP শেয়ার করে থাকলে:",
+      emergencySub: "টাকা বা OTP শেয়ার করে থাকলে:",
       dialHelpline: "১৯৩০ ডায়াল করুন",
       nationalPortal: "cybercrime.gov.in",
     },
     evidence: {
-      evidenceHeading: "ফরেনসিক প্রমাণ ও পর্যবেক্ষণ",
+      evidenceHeading: "প্রমাণ",
       noEvidence: "কোনো সন্দেহজনক উপাদান পাওয়া যায়নি।",
       detectedBrand: "ভুয়ো পরিচয়",
-      urlAnalysis: "ওয়েবসাইট / ডোমেন বিশ্লেষণ",
-      upiAnalysis: "UPI পেমেন্ট বিশ্লেষণ",
-      audioAnalysis: "কণ্ঠস্বর ও হুমকি বিশ্লেষণ",
+      urlAnalysis: "URL / ডোমেন",
+      upiAnalysis: "UPI VPA",
       flags: "চিহ্নিত ঝুঁকির কারণ",
     },
     history: {
@@ -526,8 +574,8 @@ export const translations: Record<SupportedLanguage, TranslationDict> = {
       viewItem: "দেখুন",
     },
     footer: {
-      desc: "ডিজিটাল গ্রেফতারি, ভুয়ো পার্সেল এবং UPI প্রতারণা থেকে নাগরিকদের রক্ষার জন্য তৈরি।",
-      legal: "ভারত সরকারের জাতীয় সাইবার ক্রাইম হেল্পলাইন: ১৯৩০ বা cybercrime.gov.in দেখুন",
+      desc: "ডিজিটাল অ্যারেস্ট, ভুয়ো APK এবং UPI প্রতারণা থেকে নাগরিকদের রক্ষার জন্য তৈরি।",
+      legal: "জাতীয় সাইবার ক্রাইম হেল্পলাইন: ১৯৩০ বা cybercrime.gov.in দেখুন",
     },
   },
 };

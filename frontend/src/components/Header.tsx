@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { Shield, Globe, PhoneCall, Bell } from "lucide-react";
 import { LANGUAGES } from "@/lib/constants";
 import { getTranslation } from "@/lib/translations";
 
@@ -10,6 +9,8 @@ interface HeaderProps {
   onLangChange: (lang: string) => void;
   guardianPaired?: boolean;
   onOpenGuardian?: () => void;
+  onNavigateScan?: () => void;
+  onNavigateHistory?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -17,71 +18,72 @@ export const Header: React.FC<HeaderProps> = ({
   onLangChange,
   guardianPaired = false,
   onOpenGuardian,
+  onNavigateScan,
+  onNavigateHistory,
 }) => {
   const t = getTranslation(currentLang);
 
   return (
-    <header className="border-b border-zinc-200 bg-white/95 backdrop-blur-sm sticky top-0 z-50">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-lg bg-zinc-900 flex items-center justify-center shrink-0">
-            <Shield className="w-4 h-4 text-white stroke-[2]" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h1 className="text-base font-semibold tracking-tight text-zinc-900 truncate">
-                CyberGuard
-              </h1>
-              <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600 border border-zinc-200">
-                AI
-              </span>
-            </div>
-            <p className="text-xs text-zinc-500 truncate hidden sm:block">
-              {t.header.subtitle}
-            </p>
-          </div>
-        </div>
+    <header className="bg-white border-b border-[#E4E7EC] px-4 sm:px-8 py-3.5 flex flex-wrap items-center gap-4 sm:gap-6 sticky top-0 z-50">
+      <button
+        type="button"
+        onClick={onNavigateScan}
+        className="font-display font-bold text-[19px] tracking-[-0.02em] text-[#101828] mr-auto bg-transparent border-0 p-0 cursor-pointer hover:opacity-80 transition text-left"
+      >
+        CyberGuard AI
+      </button>
 
-        <div className="flex items-center gap-2 shrink-0">
-          {onOpenGuardian && (
-            <button
-              type="button"
-              onClick={onOpenGuardian}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white border border-zinc-200 hover:border-zinc-400 hover:bg-zinc-50 text-zinc-800 text-xs font-medium transition cursor-pointer"
-            >
-              <Bell className="w-3.5 h-3.5 text-zinc-700" />
-              <span className="hidden xs:inline sm:inline">Guardian</span>
-              {guardianPaired && (
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" title="Guardian Protection Active" />
-              )}
-            </button>
-          )}
-
-          <div className="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-md border border-zinc-200 hover:border-zinc-300 transition">
-            <Globe className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
-            <select
-              value={currentLang}
-              onChange={(e) => onLangChange(e.target.value)}
-              aria-label="Language"
-              className="bg-transparent text-xs sm:text-sm text-zinc-700 font-medium outline-none cursor-pointer"
-            >
-              {LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code} className="bg-white text-zinc-900">
-                  {l.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <a
-            href="tel:1930"
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white border border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50 text-zinc-800 text-xs font-medium transition"
+      <nav className="flex items-center gap-6 text-sm flex-wrap">
+        <button
+          type="button"
+          onClick={onNavigateScan}
+          className="text-[#1D4ED8] hover:text-[#1E3A8A] font-medium bg-transparent border-0 p-0 cursor-pointer transition"
+        >
+          {t.nav.scan}
+        </button>
+        <button
+          type="button"
+          onClick={onNavigateHistory}
+          className="text-[#1D4ED8] hover:text-[#1E3A8A] font-medium bg-transparent border-0 p-0 cursor-pointer transition"
+        >
+          {t.nav.history}
+        </button>
+        {onOpenGuardian && (
+          <button
+            type="button"
+            onClick={onOpenGuardian}
+            className="inline-flex items-center gap-1.5 text-[#1D4ED8] hover:text-[#1E3A8A] font-medium bg-transparent border-0 p-0 cursor-pointer transition"
           >
-            <PhoneCall className="w-3.5 h-3.5 text-red-700" />
-            <span>{t.header.helpline}</span>
-          </a>
-        </div>
-      </div>
+            <span>{t.nav.guardian}</span>
+            {guardianPaired && (
+              <span
+                className="w-2 h-2 rounded-full bg-[#027A48]"
+                title="Guardian Protection Active"
+              />
+            )}
+          </button>
+        )}
+      </nav>
+
+      <select
+        value={currentLang}
+        onChange={(e) => onLangChange(e.target.value)}
+        aria-label="Language"
+        className="min-h-[44px] px-2.5 rounded-[8px] font-medium text-sm cursor-pointer bg-white text-[#101828] border border-[#D0D5DD] hover:border-[#98A2B3] focus:outline-none focus:border-[#1D4ED8] transition"
+      >
+        {LANGUAGES.map((l) => (
+          <option key={l.code} value={l.code} className="bg-white text-[#101828]">
+            {l.label}
+          </option>
+        ))}
+      </select>
+
+      <a
+        href="tel:1930"
+        className="font-semibold text-sm text-[#1D4ED8] hover:text-[#1E3A8A] transition whitespace-nowrap"
+      >
+        {t.header.helpline}
+      </a>
     </header>
   );
 };

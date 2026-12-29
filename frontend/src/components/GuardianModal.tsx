@@ -237,39 +237,39 @@ export const GuardianModal: React.FC<GuardianModalProps> = ({
       : `/?guardian_device=${ownDeviceId}`;
 
   return (
-    <div className="fixed inset-0 z-50 bg-zinc-950/40 backdrop-blur-[1px] flex items-center justify-center p-4">
-      <div className="bg-white border border-zinc-200 rounded-xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-[#101828]/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+      <div className="bg-white border border-[#E4E7EC] rounded-[12px] shadow-[0_12px_32px_rgba(16,24,40,0.12)] w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
         {/* Modal Header */}
-        <div className="px-5 py-4 border-b border-zinc-200 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-zinc-900 flex items-center justify-center text-white shrink-0">
+        <div className="px-6 py-4 border-b border-[#E4E7EC] flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-[8px] bg-[#101828] flex items-center justify-center text-white shrink-0">
               <ShieldCheck className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-zinc-900">Family Guardian Protection</h3>
-              <p className="text-xs text-zinc-500">Real-time scam notifications with mutual consent</p>
+              <h3 className="font-display text-sm font-semibold text-[#101828]">Family Guardian Protection</h3>
+              <p className="text-xs text-[#475467]">Real-time scam notifications with mutual consent</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="p-1.5 rounded-md text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 transition cursor-pointer"
+            className="p-1.5 rounded-[8px] text-[#475467] hover:text-[#101828] hover:bg-[#FAFAFB] transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Segmented Tabs */}
-        <div className="px-5 pt-4">
-          <div className="grid grid-cols-2 gap-1 p-1 bg-zinc-100 rounded-lg border border-zinc-200/80">
+        <div className="px-6 pt-4">
+          <div className="flex gap-1 border-b border-[#E4E7EC] pb-3">
             <button
               type="button"
               onClick={() => setTab("protect")}
-              className={`py-2 px-3 rounded-md text-xs font-medium transition cursor-pointer ${
+              className={`min-h-[40px] px-4 rounded-[8px] text-xs font-medium transition cursor-pointer ${
                 tab === "protect"
-                  ? "bg-white text-zinc-900 shadow-sm border border-zinc-200/80"
-                  : "text-zinc-600 hover:text-zinc-900"
+                  ? "bg-[#101828] text-white"
+                  : "bg-transparent text-[#475467] hover:text-[#101828] hover:bg-[#FAFAFB]"
               }`}
             >
               Protect This Device (Mom)
@@ -277,10 +277,10 @@ export const GuardianModal: React.FC<GuardianModalProps> = ({
             <button
               type="button"
               onClick={() => setTab("guardian")}
-              className={`py-2 px-3 rounded-md text-xs font-medium transition cursor-pointer ${
+              className={`min-h-[40px] px-4 rounded-[8px] text-xs font-medium transition cursor-pointer ${
                 tab === "guardian"
-                  ? "bg-white text-zinc-900 shadow-sm border border-zinc-200/80"
-                  : "text-zinc-600 hover:text-zinc-900"
+                  ? "bg-[#101828] text-white"
+                  : "bg-transparent text-[#475467] hover:text-[#101828] hover:bg-[#FAFAFB]"
               }`}
             >
               Guardian Phone & Alerts
@@ -365,7 +365,7 @@ export const GuardianModal: React.FC<GuardianModalProps> = ({
                       <button
                         type="button"
                         onClick={() => copyText("url", guardianShareUrl)}
-                        className="text-xs px-3 py-1.5 rounded-md bg-zinc-900 text-white font-medium shrink-0 cursor-pointer"
+                        className="text-xs px-3 py-1.5 rounded-[8px] bg-[#1D4ED8] hover:bg-[#1E3A8A] text-white font-medium shrink-0 cursor-pointer"
                       >
                         {copiedKey === "url" ? "Copied" : "Copy"}
                       </button>
@@ -377,7 +377,7 @@ export const GuardianModal: React.FC<GuardianModalProps> = ({
                       type="button"
                       disabled={busy}
                       onClick={handleSendTestAlert}
-                      className="flex-1 py-2 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      className="flex-1 min-h-[40px] px-3 rounded-[8px] bg-[#1D4ED8] hover:bg-[#1E3A8A] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                       <Bell className="w-3.5 h-3.5" />
                       <span>Send Test Alert</span>
@@ -467,7 +467,7 @@ export const GuardianModal: React.FC<GuardianModalProps> = ({
                   <button
                     type="submit"
                     disabled={busy}
-                    className="w-full py-2.5 px-4 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition cursor-pointer disabled:opacity-50"
+                    className="w-full min-h-[44px] px-4 rounded-[8px] bg-[#1D4ED8] hover:bg-[#1E3A8A] text-white text-xs font-medium transition cursor-pointer disabled:opacity-50"
                   >
                     {busy ? "Sending Consent OTP..." : "Send 6-Digit Consent OTP"}
                   </button>
@@ -501,7 +501,7 @@ export const GuardianModal: React.FC<GuardianModalProps> = ({
                     <button
                       type="submit"
                       disabled={busy}
-                      className="flex-1 py-2.5 px-4 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium cursor-pointer disabled:opacity-50"
+                      className="flex-1 min-h-[44px] px-4 rounded-[8px] bg-[#1D4ED8] hover:bg-[#1E3A8A] text-white text-xs font-medium cursor-pointer disabled:opacity-50"
                     >
                       {busy ? "Verifying..." : "Confirm & Activate Guardian"}
                     </button>
@@ -533,7 +533,7 @@ export const GuardianModal: React.FC<GuardianModalProps> = ({
                     type="button"
                     disabled={busy || !targetDeviceId.trim()}
                     onClick={handleSubscribeGuardianPhone}
-                    className="px-3.5 py-2 rounded-md bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium shrink-0 cursor-pointer disabled:opacity-50"
+                    className="px-4 py-2 rounded-[8px] bg-[#1D4ED8] hover:bg-[#1E3A8A] text-white text-xs font-medium shrink-0 cursor-pointer disabled:opacity-50"
                   >
                     {pushSubscribed ? "Push Active" : "Enable Phone Push"}
                   </button>

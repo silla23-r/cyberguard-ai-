@@ -1,7 +1,15 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import { Image as ImageIcon, Mic, FileText, UploadCloud, FileCheck, Scan, Loader2, MessageCircle, Send, ShieldAlert, ShieldCheck, UserX, Package } from "lucide-react";
+import {
+  FileCheck,
+  Loader2,
+  ShieldAlert,
+  ShieldCheck,
+  UserX,
+  X,
+  ArrowRight,
+} from "lucide-react";
 import { simulateWhatsAppMessage, blockWhatsAppFraudster } from "@/lib/api";
 import { getOrCreateDeviceId } from "@/lib/guardianPush";
 import { AnalysisResponse, UploadMetadata, UploadModality } from "@/lib/types";
@@ -12,6 +20,7 @@ interface UploadZoneProps {
   isLoading: boolean;
   selectedLang: string;
   onAnalysisResult?: (data: AnalysisResponse, meta: UploadMetadata) => void;
+  onOpenFullResult?: () => void;
 }
 
 async function createImageThumbnail(file: File): Promise<string | null> {
@@ -52,18 +61,27 @@ async function createImageThumbnail(file: File): Promise<string | null> {
 
 const WA_PRESETS = {
   kyc: "URGENT: Your SBI YONO Account will be blocked today due to pending KYC verification. Please click here immediately to update PAN card: http://sbi-kyc-verify-portal.in/login or call officer at +919876543210",
-  electricity: "Dear Consumer, Electricity power will be disconnected tonight at 9:30 PM from electricity office because your previous month bill was not updated. Please immediately contact our officer at +919876543210 or pay to bescom@okaxis",
-  arrest: "CBI OFFICER R.K. SHARMA: A parcel sent to Cambodia under your Aadhaar number contains 5 fake passports and 150 grams of MDMA. Supreme Court has issued an arrest warrant. Do not disconnect this video call or local police will reach your house in 15 minutes.",
-  apk: "TRAFFIC NOTICE: Pending e-Challan Rs. 2,000 against vehicle DL-09. Download and open RTO_eChallan_Pay.apk immediately and allow Install Unknown Apps, or share your AnyDesk code with inspector at +919876543210."
+  electricity:
+    "Dear Consumer, Electricity power will be disconnected tonight at 9:30 PM from electricity office because your previous month bill was not updated. Please immediately contact our officer at +919876543210 or pay to bescom@okaxis",
+  arrest:
+    "CBI OFFICER R.K. SHARMA: A parcel sent to Cambodia under your Aadhaar number contains 5 fake passports and 150 grams of MDMA. Supreme Court has issued an arrest warrant. Do not disconnect this video call or local police will reach your house in 15 minutes.",
+  apk: "TRAFFIC NOTICE: Pending e-Challan Rs. 2,000 against vehicle DL-09. Download and open RTO_eChallan_Pay.apk immediately and allow Install Unknown Apps, or share your AnyDesk code with inspector at +919876543210.",
 };
 
-export const UploadZone: React.FC<UploadZoneProps> = ({ onAnalyze, isLoading, selectedLang, onAnalysisResult }) => {
+export const UploadZone: React.FC<UploadZoneProps> = ({
+  onAnalyze,
+  isLoading,
+  selectedLang,
+  onAnalysisResult,
+  onOpenFullResult,
+}) => {
   const t = getTranslation(selectedLang);
   const [activeTab, setActiveTab] = useState<"image" | "audio" | "apk" | "text" | "whatsapp">("image");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [apkFile, setApkFile] = useState<File | null>(null);
   const [textInput, setTextInput] = useState("");
+  const [isDragging, setIsDragging] = useState(false);
 
   // WhatsApp Simulator State
   const [waInput, setWaInput] = useState("");
@@ -71,6 +89,11 @@ export const UploadZone: React.FC<UploadZoneProps> = ({ onAnalyze, isLoading, se
   const [waChat, setWaChat] = useState<{ userText: string; botReply: string; isDanger: boolean } | null>(null);
   const [isBlocked, setIsBlocked] = useState(false);
   const [blocking, setBlocking] = useState(false);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const audioInputRef = useRef<HTMLInputElement>(null);
+  const apkInputRef = useRef<HTMLInputElement>(null);
+  const [loadingApkPreset, setLoadingApkPreset] = useState<string | null>(null);
 
   const handleBlockFraudster = async () => {
     if (!waChat) return;
@@ -85,11 +108,6 @@ export const UploadZone: React.FC<UploadZoneProps> = ({ onAnalyze, isLoading, se
       setBlocking(false);
     }
   };
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const audioInputRef = useRef<HTMLInputElement>(null);
-  const apkInputRef = useRef<HTMLInputElement>(null);
-  const [loadingApkPreset, setLoadingApkPreset] = useState<string | null>(null);
 
   const handleSelectApkPreset = async (filename: string) => {
     setLoadingApkPreset(filename);
@@ -109,6 +127,16 @@ export const UploadZone: React.FC<UploadZoneProps> = ({ onAnalyze, isLoading, se
     } finally {
       setLoadingApkPreset(null);
     }
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>, target: "image" | "audio" | "apk") => {
+    e.preventDefault();
+    setIsDragging(false);
+    const dropped = e.dataTransfer.files?.[0];
+    if (!dropped) return;
+    if (target === "image") setImageFile(dropped);
+    else if (target === "audio") setAudioFile(dropped);
+    else if (target === "apk") setApkFile(dropped);
   };
 
   const handleSubmit = async () => {
@@ -184,14 +212,19 @@ export const UploadZone: React.FC<UploadZoneProps> = ({ onAnalyze, isLoading, se
         const analysisPayload: AnalysisResponse = {
           session_id: "WA-" + Date.now().toString(36).toUpperCase(),
           verdict: res.verdict,
-          evidence: res.evidence || { extracted_urls: [], upi_vpas: [], phone_numbers: [], urgency_signals: [] },
+          evidence: res.evidence || {
+            extracted_urls: [],
+            upi_vpas: [],
+            phone_numbers: [],
+            urgency_signals: [],
+          },
           threat_intel: {
             is_domain_suspicious: false,
             virustotal_malicious_count: 0,
             is_blacklisted_domain: false,
             upi_vpa_suspicious: false,
             upi_vpa_reasons: [],
-            redirect_chains: []
+            redirect_chains: [],
           },
           coercion: undefined,
           report_pdf_url: res.report_pdf_url,
@@ -213,44 +246,100 @@ export const UploadZone: React.FC<UploadZoneProps> = ({ onAnalyze, isLoading, se
   };
 
   const tabClass = (active: boolean) =>
-    `flex items-center justify-center gap-2 py-2 px-3 rounded-md font-medium text-xs sm:text-sm transition ${
+    `min-h-[44px] px-5 rounded-[8px] font-medium text-sm border-0 cursor-pointer transition ${
       active
-        ? "bg-white text-zinc-900 shadow-sm border border-zinc-200/80"
-        : "text-zinc-600 hover:text-zinc-900 border border-transparent"
+        ? "bg-[#101828] text-white"
+        : "bg-transparent text-[#475467] hover:text-[#101828] hover:bg-[#F9FAFB]"
     }`;
 
+  const renderDropzone = ({
+    prompt,
+    hint,
+    file,
+    onClear,
+    onPick,
+    target,
+  }: {
+    prompt: string;
+    hint: string;
+    file: File | null;
+    onClear: () => void;
+    onPick: () => void;
+    target: "image" | "audio" | "apk";
+  }) => (
+    <div
+      onClick={onPick}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setIsDragging(true);
+      }}
+      onDragLeave={() => setIsDragging(false)}
+      onDrop={(e) => handleDrop(e, target)}
+      className={`border border-dashed rounded-[8px] py-14 px-6 text-center flex flex-col gap-3 items-center justify-center cursor-pointer transition ${
+        isDragging ? "border-[#1D4ED8] bg-blue-50/40" : "border-[#98A2B3] bg-white hover:bg-[#FAFAFB]"
+      }`}
+    >
+      <strong className="font-semibold text-[#101828] text-[15px]">{prompt}</strong>
+      <span className="text-[#475467] text-[13px]">{hint}</span>
+
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onPick();
+        }}
+        className="min-h-[44px] px-5 rounded-[8px] font-medium text-sm bg-white text-[#101828] border border-[#D0D5DD] hover:border-[#98A2B3] hover:bg-[#F9FAFB] cursor-pointer transition mt-1"
+      >
+        {file ? t.upload.changeFile : t.upload.chooseFile}
+      </button>
+
+      {file && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="mt-1 inline-flex items-center gap-2 px-3 py-1.5 rounded-[8px] bg-[#FAFAFB] border border-[#E4E7EC] text-xs font-mono text-[#101828]"
+        >
+          <FileCheck className="w-4 h-4 text-[#027A48] shrink-0" />
+          <span className="truncate max-w-[240px]">{file.name}</span>
+          <button
+            type="button"
+            aria-label="Remove file"
+            onClick={onClear}
+            className="text-[#475467] hover:text-[#101828] p-0.5 cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+
   return (
-    <section className="bg-white rounded-xl border border-zinc-200 p-5 sm:p-6 space-y-5">
-      {/* Segmented Tabs */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-1 p-1 bg-zinc-100 rounded-lg border border-zinc-200/70">
-        <button type="button" onClick={() => setActiveTab("image")} className={tabClass(activeTab === "image")}>
-          <ImageIcon className="w-4 h-4 text-zinc-500" />
-          <span>{t.upload.tabImage}</span>
+    <section
+      id="scan-section"
+      className="border border-[#E4E7EC] rounded-[12px] bg-white p-3 flex flex-col gap-3 shadow-[0_12px_32px_rgba(16,24,40,0.06)]"
+    >
+      {/* Tab Pills */}
+      <div className="flex flex-wrap gap-1" role="tablist" aria-label="Evidence type">
+        <button type="button" role="tab" aria-selected={activeTab === "image"} onClick={() => setActiveTab("image")} className={tabClass(activeTab === "image")}>
+          {t.upload.tabImage}
         </button>
-        <button type="button" onClick={() => setActiveTab("audio")} className={tabClass(activeTab === "audio")}>
-          <Mic className="w-4 h-4 text-zinc-500" />
-          <span>{t.upload.tabAudio}</span>
+        <button type="button" role="tab" aria-selected={activeTab === "audio"} onClick={() => setActiveTab("audio")} className={tabClass(activeTab === "audio")}>
+          {t.upload.tabAudio}
         </button>
-        <button type="button" onClick={() => setActiveTab("apk")} className={tabClass(activeTab === "apk")}>
-          <Package className="w-4 h-4 text-zinc-500" />
-          <span>{t.upload.tabApk}</span>
+        <button type="button" role="tab" aria-selected={activeTab === "apk"} onClick={() => setActiveTab("apk")} className={tabClass(activeTab === "apk")}>
+          {t.upload.tabApk}
         </button>
-        <button type="button" onClick={() => setActiveTab("text")} className={tabClass(activeTab === "text")}>
-          <FileText className="w-4 h-4 text-zinc-500" />
-          <span>{t.upload.tabText}</span>
+        <button type="button" role="tab" aria-selected={activeTab === "text"} onClick={() => setActiveTab("text")} className={tabClass(activeTab === "text")}>
+          {t.upload.tabText}
         </button>
-        <button type="button" onClick={() => setActiveTab("whatsapp")} className={tabClass(activeTab === "whatsapp")}>
-          <MessageCircle className="w-4 h-4 text-zinc-500" />
-          <span>{t.upload.tabWhatsapp}</span>
+        <button type="button" role="tab" aria-selected={activeTab === "whatsapp"} onClick={() => setActiveTab("whatsapp")} className={tabClass(activeTab === "whatsapp")}>
+          {t.upload.tabWhatsapp}
         </button>
       </div>
 
       {/* Tab 1: Image / QR */}
       {activeTab === "image" && (
-        <div
-          onClick={() => fileInputRef.current?.click()}
-          className="border border-dashed border-zinc-300 hover:border-zinc-500 rounded-lg p-8 text-center cursor-pointer transition bg-zinc-50/70 hover:bg-zinc-50"
-        >
+        <>
           <input
             type="file"
             ref={fileInputRef}
@@ -258,30 +347,20 @@ export const UploadZone: React.FC<UploadZoneProps> = ({ onAnalyze, isLoading, se
             className="hidden"
             onChange={(e) => setImageFile(e.target.files?.[0] || null)}
           />
-          <div className="flex flex-col items-center gap-3">
-            <div className="w-11 h-11 rounded-lg bg-white border border-zinc-200 flex items-center justify-center text-zinc-700">
-              <UploadCloud className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-sm font-medium text-zinc-900">{t.upload.dropImagePrompt}</p>
-              <p className="text-xs text-zinc-500 mt-1">{t.upload.dropImageHint}</p>
-            </div>
-            {imageFile && (
-              <div className="mt-2 px-3 py-1.5 bg-white rounded-md border border-zinc-200 text-xs text-zinc-800 font-mono flex items-center gap-2">
-                <FileCheck className="w-4 h-4 text-emerald-700" />
-                <span>{imageFile.name}</span>
-              </div>
-            )}
-          </div>
-        </div>
+          {renderDropzone({
+            prompt: t.upload.dropImagePrompt,
+            hint: t.upload.dropImageHint,
+            file: imageFile,
+            onClear: () => setImageFile(null),
+            onPick: () => fileInputRef.current?.click(),
+            target: "image",
+          })}
+        </>
       )}
 
-      {/* Tab 2: Audio */}
+      {/* Tab 2: Call recording */}
       {activeTab === "audio" && (
-        <div
-          onClick={() => audioInputRef.current?.click()}
-          className="border border-dashed border-zinc-300 hover:border-zinc-500 rounded-lg p-8 text-center cursor-pointer transition bg-zinc-50/70 hover:bg-zinc-50"
-        >
+        <>
           <input
             type="file"
             ref={audioInputRef}
@@ -289,29 +368,38 @@ export const UploadZone: React.FC<UploadZoneProps> = ({ onAnalyze, isLoading, se
             className="hidden"
             onChange={(e) => setAudioFile(e.target.files?.[0] || null)}
           />
-          <div className="flex flex-col items-center gap-3">
-            <div className="w-11 h-11 rounded-lg bg-white border border-zinc-200 flex items-center justify-center text-zinc-700">
-              <Mic className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-sm font-medium text-zinc-900">{t.upload.dropAudioPrompt}</p>
-              <p className="text-xs text-zinc-500 mt-1">{t.upload.dropAudioHint}</p>
-            </div>
-            {audioFile && (
-              <div className="mt-2 px-3 py-1.5 bg-white rounded-md border border-zinc-200 text-xs text-zinc-800 font-mono flex items-center gap-2">
-                <FileCheck className="w-4 h-4 text-emerald-700" />
-                <span>{audioFile.name}</span>
-              </div>
-            )}
-          </div>
-        </div>
+          {renderDropzone({
+            prompt: t.upload.dropAudioPrompt,
+            hint: t.upload.dropAudioHint,
+            file: audioFile,
+            onClear: () => setAudioFile(null),
+            onPick: () => audioInputRef.current?.click(),
+            target: "audio",
+          })}
+        </>
       )}
 
       {/* Tab 3: Android APK / File */}
       {activeTab === "apk" && (
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-zinc-500 font-medium">{t.upload.apkPresetsLabel}</span>
+        <div className="flex flex-col gap-3">
+          <input
+            type="file"
+            ref={apkInputRef}
+            accept=".apk,application/vnd.android.package-archive"
+            className="hidden"
+            onChange={(e) => setApkFile(e.target.files?.[0] || null)}
+          />
+          {renderDropzone({
+            prompt: t.upload.dropApkPrompt,
+            hint: t.upload.dropApkHint,
+            file: apkFile,
+            onClear: () => setApkFile(null),
+            onPick: () => apkInputRef.current?.click(),
+            target: "apk",
+          })}
+
+          <div className="flex flex-wrap items-center gap-2 px-1">
+            <span className="text-xs text-[#475467] font-medium">{t.upload.apkPresetsLabel}</span>
             {[
               { filename: "RTO_eChallan_Pay.apk", label: t.upload.apkPresetRto },
               { filename: "SBI_YONO_KYC_Update.apk", label: t.upload.apkPresetSbi },
@@ -327,10 +415,10 @@ export const UploadZone: React.FC<UploadZoneProps> = ({ onAnalyze, isLoading, se
                   type="button"
                   disabled={Boolean(loadingApkPreset)}
                   onClick={() => handleSelectApkPreset(sample.filename)}
-                  className={`text-xs px-2.5 py-1 rounded-md border transition cursor-pointer disabled:opacity-50 ${
+                  className={`text-xs px-3 py-1.5 rounded-[8px] border transition cursor-pointer disabled:opacity-50 ${
                     isSelected
-                      ? "bg-zinc-900 border-zinc-900 text-white"
-                      : "bg-white hover:bg-zinc-50 border-zinc-200 hover:border-zinc-400 text-zinc-700"
+                      ? "bg-[#101828] border-[#101828] text-white font-medium"
+                      : "bg-white hover:bg-[#F9FAFB] border-[#D0D5DD] hover:border-[#98A2B3] text-[#101828]"
                   }`}
                 >
                   {isBusy ? `${sample.label}...` : sample.label}
@@ -338,174 +426,135 @@ export const UploadZone: React.FC<UploadZoneProps> = ({ onAnalyze, isLoading, se
               );
             })}
           </div>
-
-          <div
-            onClick={() => apkInputRef.current?.click()}
-            className="border border-dashed border-zinc-300 hover:border-zinc-500 rounded-lg p-8 text-center cursor-pointer transition bg-zinc-50/70 hover:bg-zinc-50"
-          >
-            <input
-              type="file"
-              ref={apkInputRef}
-              accept=".apk,application/vnd.android.package-archive"
-              className="hidden"
-              onChange={(e) => setApkFile(e.target.files?.[0] || null)}
-            />
-            <div className="flex flex-col items-center gap-3">
-              <div className="w-11 h-11 rounded-lg bg-white border border-zinc-200 flex items-center justify-center text-zinc-700">
-                <Package className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-zinc-900">{t.upload.dropApkPrompt}</p>
-                <p className="text-xs text-zinc-500 mt-1">{t.upload.dropApkHint}</p>
-              </div>
-              {apkFile && (
-                <div className="mt-2 px-3 py-1.5 bg-white rounded-md border border-zinc-200 text-xs text-zinc-800 font-mono flex items-center gap-2">
-                  <FileCheck className="w-4 h-4 text-emerald-700" />
-                  <span>{apkFile.name}</span>
-                </div>
-              )}
-            </div>
-          </div>
         </div>
       )}
 
-      {/* Tab 4: Text */}
+      {/* Tab 4: Message */}
       {activeTab === "text" && (
-        <div className="space-y-2">
-          <label className="block text-xs font-medium text-zinc-600">{t.upload.tabText}</label>
+        <div className="flex flex-col gap-2.5 p-2">
           <textarea
-            rows={4}
+            rows={5}
             value={textInput}
             onChange={(e) => setTextInput(e.target.value)}
             placeholder={t.upload.pastePlaceholder}
-            className="w-full bg-white border border-zinc-300 rounded-lg p-3 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 transition"
+            className="w-full bg-white border border-[#D0D5DD] focus:border-[#1D4ED8] rounded-[8px] p-3.5 text-sm text-[#101828] placeholder-[#98A2B3] focus:outline-none transition"
           />
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#475467]">
+            <span>Paste SMS, WhatsApp text, payment request note, or threat transcript.</span>
+            <button
+              type="button"
+              onClick={() => setTextInput(WA_PRESETS.kyc)}
+              className="text-[#1D4ED8] hover:text-[#1E3A8A] font-medium cursor-pointer bg-transparent border-0 p-0"
+            >
+              Insert sample SBI KYC SMS
+            </button>
+          </div>
         </div>
       )}
 
       {/* Tab 5: WhatsApp Bot Simulator */}
       {activeTab === "whatsapp" && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between p-3.5 bg-zinc-50 border border-zinc-200 rounded-lg gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-white border border-zinc-200 flex items-center justify-center text-zinc-700 shrink-0">
-                <MessageCircle className="w-4 h-4" />
-              </div>
-              <div>
-                <p className="font-medium text-sm text-zinc-900">{t.upload.waTitle}</p>
-                <p className="text-xs text-zinc-500">{t.upload.waSubtitle}</p>
-              </div>
+        <div className="flex flex-col gap-3 p-1">
+          <div className="flex items-center justify-between px-3.5 py-3 bg-[#FAFAFB] border border-[#E4E7EC] rounded-[8px] gap-3">
+            <div>
+              <p className="font-semibold text-sm text-[#101828]">{t.upload.waTitle}</p>
+              <p className="text-xs text-[#475467] mt-0.5">{t.upload.waSubtitle}</p>
             </div>
-            <span className="text-[11px] px-2 py-0.5 rounded bg-white border border-zinc-200 text-zinc-600 font-mono hidden sm:inline-block shrink-0">
+            <span className="text-[11px] px-2.5 py-1 rounded-[6px] bg-white border border-[#E4E7EC] text-[#475467] font-mono hidden sm:inline-block shrink-0">
               /api/whatsapp/webhook
             </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-zinc-500 font-medium">{t.upload.waPresetsLabel}</span>
+            <span className="text-xs text-[#475467] font-medium">{t.upload.waPresetsLabel}</span>
             <button
               type="button"
               onClick={() => setWaInput(WA_PRESETS.kyc)}
-              className="text-xs px-2.5 py-1 rounded-md bg-white hover:bg-zinc-50 border border-zinc-200 hover:border-zinc-400 text-zinc-700 transition"
+              className="text-xs px-3 py-1.5 rounded-[8px] bg-white hover:bg-[#F9FAFB] border border-[#D0D5DD] text-[#101828] cursor-pointer transition"
             >
               {t.upload.waPresetKyc}
             </button>
             <button
               type="button"
               onClick={() => setWaInput(WA_PRESETS.electricity)}
-              className="text-xs px-2.5 py-1 rounded-md bg-white hover:bg-zinc-50 border border-zinc-200 hover:border-zinc-400 text-zinc-700 transition"
+              className="text-xs px-3 py-1.5 rounded-[8px] bg-white hover:bg-[#F9FAFB] border border-[#D0D5DD] text-[#101828] cursor-pointer transition"
             >
               {t.upload.waPresetElectricity}
             </button>
             <button
               type="button"
               onClick={() => setWaInput(WA_PRESETS.arrest)}
-              className="text-xs px-2.5 py-1 rounded-md bg-white hover:bg-zinc-50 border border-zinc-200 hover:border-zinc-400 text-zinc-700 transition"
+              className="text-xs px-3 py-1.5 rounded-[8px] bg-white hover:bg-[#F9FAFB] border border-[#D0D5DD] text-[#101828] cursor-pointer transition"
             >
               {t.upload.waPresetArrest}
             </button>
             <button
               type="button"
               onClick={() => setWaInput(WA_PRESETS.apk)}
-              className="text-xs px-2.5 py-1 rounded-md bg-white hover:bg-zinc-50 border border-zinc-200 hover:border-zinc-400 text-zinc-700 transition"
+              className="text-xs px-3 py-1.5 rounded-[8px] bg-white hover:bg-[#F9FAFB] border border-[#D0D5DD] text-[#101828] cursor-pointer transition"
             >
               {t.upload.waPresetApk}
             </button>
           </div>
 
-          <div className="space-y-3">
-            <textarea
-              rows={3}
-              value={waInput}
-              onChange={(e) => setWaInput(e.target.value)}
-              placeholder={t.upload.waPlaceholder}
-              className="w-full bg-white border border-zinc-300 rounded-lg p-3 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 transition"
-            />
-            <button
-              type="button"
-              onClick={handleWhatsAppSend}
-              disabled={waSending}
-              className="w-full py-2.5 px-4 rounded-lg font-medium text-sm bg-zinc-900 hover:bg-zinc-800 text-white flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
-            >
-              {waSending ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>{t.upload.waAnalyzingBtn}</span>
-                </>
-              ) : (
-                <>
-                  <Send className="w-4 h-4" />
-                  <span>{t.upload.waSendBtn}</span>
-                </>
-              )}
-            </button>
-          </div>
+          <textarea
+            rows={3}
+            value={waInput}
+            onChange={(e) => setWaInput(e.target.value)}
+            placeholder={t.upload.waPlaceholder}
+            className="w-full bg-white border border-[#D0D5DD] focus:border-[#1D4ED8] rounded-[8px] p-3.5 text-sm text-[#101828] placeholder-[#98A2B3] focus:outline-none transition"
+          />
 
-          {/* Simulated WhatsApp Chat Window */}
+          <button
+            type="button"
+            onClick={handleWhatsAppSend}
+            disabled={waSending}
+            className="w-full min-h-[44px] px-5 rounded-[8px] font-medium text-sm bg-[#1D4ED8] hover:bg-[#1E3A8A] text-white border-0 flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
+          >
+            {waSending ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>{t.upload.waAnalyzingBtn}</span>
+              </>
+            ) : (
+              <span>{t.upload.waSendBtn}</span>
+            )}
+          </button>
+
           {waChat && (
-            <div className="rounded-lg bg-zinc-50 border border-zinc-200 p-4 space-y-4 max-h-[450px] overflow-y-auto">
-              <div className="flex justify-center">
-                <span className="text-[11px] text-zinc-500 bg-white px-2.5 py-0.5 rounded-md border border-zinc-200">
-                  Simulated Forward
-                </span>
-              </div>
-
-              {/* User Forwarded Message */}
+            <div className="rounded-[8px] bg-[#FAFAFB] border border-[#E4E7EC] p-4 space-y-3.5 max-h-[440px] overflow-y-auto">
               <div className="flex justify-end">
-                <div className="max-w-[85%] sm:max-w-[75%] bg-zinc-900 text-zinc-100 p-3 rounded-lg rounded-tr-none text-xs sm:text-sm">
+                <div className="max-w-[85%] bg-[#101828] text-white p-3 rounded-[8px] text-xs sm:text-sm">
                   <p className="whitespace-pre-wrap leading-relaxed">{waChat.userText}</p>
-                  <div className="text-[10px] text-zinc-400 text-right mt-1">Forwarded</div>
                 </div>
               </div>
 
-              {/* Bot Reply */}
               <div className="flex justify-start">
-                <div className="max-w-[95%] sm:max-w-[85%] bg-white text-zinc-800 p-3.5 rounded-lg rounded-tl-none border border-zinc-200 text-xs sm:text-sm">
-                  <div className="flex items-center gap-1.5 text-zinc-900 font-semibold text-xs pb-2 border-b border-zinc-100 mb-2">
-                    <ShieldCheck className="w-3.5 h-3.5 text-zinc-700" />
+                <div className="max-w-[95%] bg-white text-[#101828] p-3.5 rounded-[8px] border border-[#E4E7EC] text-xs sm:text-sm">
+                  <div className="flex items-center gap-1.5 text-[#101828] font-semibold text-xs pb-2 border-b border-[#E4E7EC] mb-2">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#1D4ED8]" />
                     <span>CyberGuard AI Responder</span>
                   </div>
-                  <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-zinc-700">
+                  <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-[#475467]">
                     {waChat.botReply}
                   </pre>
                 </div>
               </div>
 
-              {/* 1-Tap Block Fraudster Action if High Risk */}
               {waChat.isDanger && !isBlocked && (
-                <div className="p-3.5 bg-red-50 border border-red-200 rounded-lg flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div className="p-3.5 bg-[#FEE4E2]/50 border border-[#FEE4E2] rounded-[8px] flex flex-col sm:flex-row items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
-                    <ShieldAlert className="w-4 h-4 text-red-700 shrink-0" />
+                    <ShieldAlert className="w-4 h-4 text-[#B42318] shrink-0" />
                     <div>
-                      <p className="text-xs font-semibold text-red-900">{t.upload.waDangerBadge}</p>
-                      <p className="text-[11px] text-red-700">Break scammer contact loop and log evidence</p>
+                      <p className="text-xs font-semibold text-[#B42318]">{t.upload.waDangerBadge}</p>
+                      <p className="text-[11px] text-[#475467]">Break scammer contact loop and log evidence</p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={handleBlockFraudster}
                     disabled={blocking}
-                    className="w-full sm:w-auto px-3.5 py-2 rounded-md bg-red-700 hover:bg-red-800 text-white font-medium text-xs flex items-center justify-center gap-1.5 transition shrink-0 cursor-pointer disabled:opacity-50"
+                    className="w-full sm:w-auto min-h-[38px] px-3.5 rounded-[8px] bg-[#B42318] hover:opacity-90 text-white font-medium text-xs flex items-center justify-center gap-1.5 transition shrink-0 cursor-pointer disabled:opacity-50"
                   >
                     {blocking ? (
                       <>
@@ -523,9 +572,22 @@ export const UploadZone: React.FC<UploadZoneProps> = ({ onAnalyze, isLoading, se
               )}
 
               {isBlocked && (
-                <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-2 text-xs text-emerald-900 font-medium">
-                  <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
+                <div className="p-3 bg-[#D1FADF]/60 border border-[#A6F4C5] rounded-[8px] flex items-center gap-2 text-xs text-[#027A48] font-medium">
+                  <ShieldCheck className="w-4 h-4 shrink-0" />
                   <span>{t.upload.waBlockedBadge}</span>
+                </div>
+              )}
+
+              {onOpenFullResult && (
+                <div className="flex justify-end pt-1">
+                  <button
+                    type="button"
+                    onClick={onOpenFullResult}
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1D4ED8] hover:text-[#1E3A8A] bg-transparent border-0 p-0 cursor-pointer"
+                  >
+                    <span>Open full scan result</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
                 </div>
               )}
             </div>
@@ -533,13 +595,13 @@ export const UploadZone: React.FC<UploadZoneProps> = ({ onAnalyze, isLoading, se
         </div>
       )}
 
-      {/* Action Button for non-whatsapp tabs */}
+      {/* Primary Action Button */}
       {activeTab !== "whatsapp" && (
         <button
           type="button"
           onClick={handleSubmit}
           disabled={isLoading}
-          className="w-full py-3 px-5 rounded-lg font-medium text-sm bg-zinc-900 hover:bg-zinc-800 text-white flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
+          className="min-h-[44px] px-5 rounded-[8px] font-medium text-sm bg-[#1D4ED8] hover:bg-[#1E3A8A] text-white border-0 w-full flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-60"
         >
           {isLoading ? (
             <>
@@ -547,10 +609,7 @@ export const UploadZone: React.FC<UploadZoneProps> = ({ onAnalyze, isLoading, se
               <span>{t.upload.scanningButton}</span>
             </>
           ) : (
-            <>
-              <Scan className="w-4 h-4" />
-              <span>{t.upload.scanButton}</span>
-            </>
+            <span>{t.upload.scanButton}</span>
           )}
         </button>
       )}

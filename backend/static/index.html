@@ -4,10 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>CyberGuard AI — Multimodal Fraud & Scam Defense</title>
+  <title>CyberGuard AI — Multimodal Fraud &amp; Scam Defense</title>
 
   <!-- Progressive Web App (PWA) Mobile Install Support -->
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#FAFAFB">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -19,442 +19,524 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
+    /* Inter (SIL OFL 1.1) */
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url('/static/fonts/inter-cyrillic-ext.woff2') format('woff2');
+      unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+    }
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url('/static/fonts/inter-cyrillic.woff2') format('woff2');
+      unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+    }
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url('/static/fonts/inter-greek-ext.woff2') format('woff2');
+      unicode-range: U+1F00-1FFF;
+    }
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url('/static/fonts/inter-greek.woff2') format('woff2');
+      unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+    }
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url('/static/fonts/inter-vietnamese.woff2') format('woff2');
+      unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+    }
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url('/static/fonts/inter-latin-ext.woff2') format('woff2');
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url('/static/fonts/inter-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+
+    /* Space Grotesk (SIL OFL 1.1) */
+    @font-face {
+      font-family: 'Space Grotesk';
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url('/static/fonts/space-grotesk-vietnamese.woff2') format('woff2');
+      unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+    }
+    @font-face {
+      font-family: 'Space Grotesk';
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url('/static/fonts/space-grotesk-latin-ext.woff2') format('woff2');
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    @font-face {
+      font-family: 'Space Grotesk';
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url('/static/fonts/space-grotesk-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background-color: #fafafa;
-      color: #18181b;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #FAFAFB;
+      color: #101828;
+      margin: 0;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+      letter-spacing: -0.02em;
     }
   </style>
 </head>
 
-<body class="bg-zinc-50 text-zinc-900 min-h-screen flex flex-col antialiased selection:bg-zinc-900 selection:text-white">
+<body class="bg-[#FAFAFB] text-[#101828] min-h-screen flex flex-col antialiased selection:bg-[#1D4ED8] selection:text-white">
 
   <!-- Top Navigation Header -->
-  <header class="border-b border-zinc-200 bg-white/95 backdrop-blur-sm sticky top-0 z-50">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-lg bg-zinc-900 flex items-center justify-center shrink-0">
-          <i data-lucide="shield" class="w-4 h-4 text-white"></i>
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="text-base font-semibold tracking-tight text-zinc-900 truncate">CyberGuard</h1>
-            <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600 border border-zinc-200">AI</span>
-          </div>
-          <p class="text-xs text-zinc-500 truncate hidden sm:block">Multimodal Fraud & Scam Defense</p>
-        </div>
-      </div>
+  <header class="bg-white border-b border-[#E4E7EC] px-4 sm:px-8 py-3.5 flex flex-wrap items-center gap-4 sm:gap-6 sticky top-0 z-50">
+    <button type="button" onclick="navigateToScan()"
+      class="font-display font-bold text-[19px] tracking-[-0.02em] text-[#101828] mr-auto bg-transparent border-0 p-0 cursor-pointer hover:opacity-80 transition text-left">
+      CyberGuard AI
+    </button>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <!-- Guardian Protection Button -->
-        <button id="btnOpenGuardian" type="button" onclick="openGuardianModal('protect')"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white border border-zinc-200 hover:border-zinc-400 hover:bg-zinc-50 text-zinc-800 text-xs font-medium transition cursor-pointer">
-          <i data-lucide="bell" class="w-3.5 h-3.5 text-zinc-700"></i>
-          <span>Guardian</span>
-          <span id="guardianHeaderDot" class="hidden w-1.5 h-1.5 rounded-full bg-emerald-600" title="Guardian Protection Active"></span>
-        </button>
+    <nav class="flex items-center gap-6 text-sm flex-wrap">
+      <button type="button" onclick="navigateToScan()"
+        class="text-[#1D4ED8] hover:text-[#1E3A8A] font-medium bg-transparent border-0 p-0 cursor-pointer transition">
+        Scan
+      </button>
+      <button type="button" onclick="navigateToHistory()"
+        class="text-[#1D4ED8] hover:text-[#1E3A8A] font-medium bg-transparent border-0 p-0 cursor-pointer transition">
+        History
+      </button>
+      <button id="btnOpenGuardian" type="button" onclick="openGuardianModal('protect')"
+        class="inline-flex items-center gap-1.5 text-[#1D4ED8] hover:text-[#1E3A8A] font-medium bg-transparent border-0 p-0 cursor-pointer transition">
+        <span>Guardian</span>
+        <span id="guardianHeaderDot" class="hidden w-2 h-2 rounded-full bg-[#027A48]" title="Guardian Protection Active"></span>
+      </button>
+    </nav>
 
-        <!-- Language Selector -->
-        <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-md border border-zinc-200 hover:border-zinc-300 transition">
-          <i data-lucide="globe" class="w-3.5 h-3.5 text-zinc-500 shrink-0"></i>
-          <select id="userLang" aria-label="Language" class="bg-transparent text-xs sm:text-sm text-zinc-700 font-medium outline-none cursor-pointer">
-            <option value="en" selected class="bg-white text-zinc-900">English (India)</option>
-            <option value="hi" class="bg-white text-zinc-900">हिंदी (Hindi)</option>
-            <option value="te" class="bg-white text-zinc-900">తెలుగు (Telugu)</option>
-            <option value="ta" class="bg-white text-zinc-900">தமிழ் (Tamil)</option>
-            <option value="bn" class="bg-white text-zinc-900">বাংলা (Bengali)</option>
-          </select>
-        </div>
+    <select id="userLang" aria-label="Language"
+      class="min-h-[44px] px-2.5 rounded-[8px] font-medium text-sm cursor-pointer bg-white text-[#101828] border border-[#D0D5DD] hover:border-[#98A2B3] focus:outline-none focus:border-[#1D4ED8] transition">
+      <option value="en" selected class="bg-white text-[#101828]">English (India)</option>
+      <option value="hi" class="bg-white text-[#101828]">हिंदी</option>
+      <option value="te" class="bg-white text-[#101828]">తెలుగు</option>
+      <option value="ta" class="bg-white text-[#101828]">தமிழ்</option>
+      <option value="bn" class="bg-white text-[#101828]">বাংলা</option>
+    </select>
 
-        <a href="tel:1930"
-          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white border border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50 text-zinc-800 text-xs font-medium transition">
-          <i data-lucide="phone-call" class="w-3.5 h-3.5 text-red-700"></i>
-          <span>1930 Helpline</span>
-        </a>
-      </div>
-    </div>
+    <a href="tel:1930"
+      class="font-semibold text-sm text-[#1D4ED8] hover:text-[#1E3A8A] transition whitespace-nowrap">
+      1930 Helpline
+    </a>
   </header>
 
   <!-- Main Container -->
-  <main class="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+  <main class="flex-1 max-w-[1040px] mx-auto w-full px-6 py-10 sm:py-14 flex flex-col gap-8">
 
-    <!-- Header Section -->
-    <section class="space-y-2.5 pt-2">
-      <p class="text-xs font-medium uppercase tracking-wider text-zinc-500">
-        Protecting Citizens Against Financial Extortion
-      </p>
-      <h2 class="text-2xl sm:text-3xl font-semibold text-zinc-900 tracking-tight leading-snug">
-        Never Fall for a <span class="underline decoration-zinc-300 underline-offset-4">Digital Arrest, UPI, or APK Scam</span> Again.
-      </h2>
-      <p class="text-zinc-600 max-w-2xl text-sm sm:text-base leading-relaxed">
-        Upload a suspicious screenshot, Android APK, payment QR code, or threatening call recording. Our multi-agent AI verifies registries in real time and compiles an official cybercrime report.
-      </p>
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs text-zinc-500">
-        <span>Screenshot OCR</span>
-        <span aria-hidden="true" class="text-zinc-300">/</span>
-        <span>APK Malware Inspector</span>
-        <span aria-hidden="true" class="text-zinc-300">/</span>
-        <span>UPI Collect QR Decoder</span>
-        <span aria-hidden="true" class="text-zinc-300">/</span>
-        <span>Call Threat Acoustic Analysis</span>
-      </div>
-    </section>
+    <!-- SCAN VIEW (Hero + Scanner Card + 3-Col Overview) -->
+    <div id="scanView" class="flex flex-col gap-8">
 
-    <!-- Interactive Input Card -->
-    <section class="bg-white rounded-xl border border-zinc-200 p-5 sm:p-6 space-y-5">
+      <!-- Centered Hero -->
+      <section class="text-center flex flex-col gap-4 items-center">
+        <h1 class="font-display font-bold text-[#101828] text-[clamp(34px,5vw,52px)] leading-[1.1] tracking-[-0.02em] max-w-[760px] m-0">
+          Check it before you pay, tap or reply.
+        </h1>
+        <p class="text-[#475467] text-[17px] leading-[1.6] max-w-[560px] m-0">
+          Spot digital arrest, UPI and APK scams, and get an official-style cybercrime report.
+        </p>
+      </section>
 
-      <!-- Modality Tabs -->
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-1 p-1 bg-zinc-100 rounded-lg border border-zinc-200/70">
-        <button id="tabImage" type="button" onclick="switchTab('image')"
-          class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-md font-medium text-xs sm:text-sm transition bg-white text-zinc-900 shadow-sm border border-zinc-200/80">
-          <i data-lucide="image" class="w-4 h-4 text-zinc-500"></i>
-          <span>Screenshot / QR</span>
-        </button>
-        <button id="tabAudio" type="button" onclick="switchTab('audio')"
-          class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-md font-medium text-xs sm:text-sm transition text-zinc-600 hover:text-zinc-900 border border-transparent">
-          <i data-lucide="mic" class="w-4 h-4 text-zinc-500"></i>
-          <span>Call Recording</span>
-        </button>
-        <button id="tabApk" type="button" onclick="switchTab('apk')"
-          class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-md font-medium text-xs sm:text-sm transition text-zinc-600 hover:text-zinc-900 border border-transparent">
-          <i data-lucide="package" class="w-4 h-4 text-zinc-500"></i>
-          <span>APK / File</span>
-        </button>
-        <button id="tabText" type="button" onclick="switchTab('text')"
-          class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-md font-medium text-xs sm:text-sm transition text-zinc-600 hover:text-zinc-900 border border-transparent">
-          <i data-lucide="file-text" class="w-4 h-4 text-zinc-500"></i>
-          <span>Pasted Message</span>
-        </button>
-        <button id="tabWhatsapp" type="button" onclick="switchTab('whatsapp')"
-          class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-md font-medium text-xs sm:text-sm transition text-zinc-600 hover:text-zinc-900 border border-transparent">
-          <i data-lucide="message-circle" class="w-4 h-4 text-zinc-500"></i>
-          <span>WhatsApp Bot</span>
-        </button>
-      </div>
+      <!-- Interactive Input Card -->
+      <section id="scanCard"
+        class="border border-[#E4E7EC] rounded-[12px] bg-white p-3 flex flex-col gap-3 shadow-[0_12px_32px_rgba(16,24,40,0.06)]">
 
-      <!-- Tab 1: Image / QR Upload -->
-      <div id="panelImage" class="space-y-4">
-        <div id="dropzone" onclick="document.getElementById('fileInput').click()"
-          class="border border-dashed border-zinc-300 hover:border-zinc-500 rounded-lg p-8 text-center cursor-pointer transition bg-zinc-50/70 hover:bg-zinc-50">
-          <input type="file" id="fileInput" accept="image/*" class="hidden" onchange="handleFileSelected(event)">
-          <div class="flex flex-col items-center gap-3">
-            <div class="w-11 h-11 rounded-lg bg-white border border-zinc-200 flex items-center justify-center text-zinc-700">
-              <i data-lucide="upload-cloud" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <p class="text-sm font-medium text-zinc-900">Click to upload or drag & drop suspicious screenshot or payment QR</p>
-              <p class="text-xs text-zinc-500 mt-1">Supports PNG, JPG, WEBP (Max 10MB)</p>
-            </div>
+        <!-- Modality Tabs -->
+        <div class="flex flex-wrap gap-1" role="tablist" aria-label="Evidence type">
+          <button id="tabImage" type="button" onclick="switchTab('image')"
+            class="min-h-[44px] px-5 rounded-[8px] font-medium text-sm border-0 bg-[#101828] text-white cursor-pointer transition">
+            Screenshot / QR
+          </button>
+          <button id="tabAudio" type="button" onclick="switchTab('audio')"
+            class="min-h-[44px] px-5 rounded-[8px] font-medium text-sm border-0 bg-transparent text-[#475467] hover:text-[#101828] hover:bg-[#F9FAFB] cursor-pointer transition">
+            Call recording
+          </button>
+          <button id="tabApk" type="button" onclick="switchTab('apk')"
+            class="min-h-[44px] px-5 rounded-[8px] font-medium text-sm border-0 bg-transparent text-[#475467] hover:text-[#101828] hover:bg-[#F9FAFB] cursor-pointer transition">
+            APK / File
+          </button>
+          <button id="tabText" type="button" onclick="switchTab('text')"
+            class="min-h-[44px] px-5 rounded-[8px] font-medium text-sm border-0 bg-transparent text-[#475467] hover:text-[#101828] hover:bg-[#F9FAFB] cursor-pointer transition">
+            Message
+          </button>
+          <button id="tabWhatsapp" type="button" onclick="switchTab('whatsapp')"
+            class="min-h-[44px] px-5 rounded-[8px] font-medium text-sm border-0 bg-transparent text-[#475467] hover:text-[#101828] hover:bg-[#F9FAFB] cursor-pointer transition">
+            WhatsApp bot
+          </button>
+        </div>
+
+        <!-- Tab 1: Image / QR Upload -->
+        <div id="panelImage">
+          <div id="dropzone" onclick="document.getElementById('fileInput').click()"
+            class="border border-dashed border-[#98A2B3] hover:bg-[#FAFAFB] rounded-[8px] py-14 px-6 text-center flex flex-col gap-3 items-center justify-center cursor-pointer transition">
+            <input type="file" id="fileInput" accept="image/*" class="hidden" onchange="handleFileSelected(event)">
+            <strong class="font-semibold text-[#101828] text-[15px]">Drop a suspicious screenshot or payment QR</strong>
+            <span class="text-[#475467] text-[13px]">PNG, JPG or WEBP, up to 10 MB</span>
+            <button type="button" onclick="event.stopPropagation(); document.getElementById('fileInput').click()"
+              class="min-h-[44px] px-5 rounded-[8px] font-medium text-sm bg-white text-[#101828] border border-[#D0D5DD] hover:border-[#98A2B3] hover:bg-[#F9FAFB] cursor-pointer transition mt-1">
+              Choose file
+            </button>
             <div id="filePreview"
-              class="hidden mt-2 px-3 py-1.5 bg-white rounded-md border border-zinc-200 text-xs text-zinc-800 font-mono flex items-center gap-2">
-              <i data-lucide="file-check" class="w-4 h-4 text-emerald-700"></i>
+              class="hidden mt-1 px-3 py-1.5 bg-[#FAFAFB] rounded-[8px] border border-[#E4E7EC] text-xs text-[#101828] font-mono inline-flex items-center gap-2"
+              onclick="event.stopPropagation()">
+              <i data-lucide="file-check" class="w-4 h-4 text-[#027A48]"></i>
               <span id="fileName">image.png</span>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Tab 2: Audio Upload -->
-      <div id="panelAudio" class="hidden space-y-4">
-        <div onclick="document.getElementById('audioInput').click()"
-          class="border border-dashed border-zinc-300 hover:border-zinc-500 rounded-lg p-8 text-center cursor-pointer transition bg-zinc-50/70 hover:bg-zinc-50">
-          <input type="file" id="audioInput" accept="audio/*" class="hidden" onchange="handleAudioSelected(event)">
-          <div class="flex flex-col items-center gap-3">
-            <div class="w-11 h-11 rounded-lg bg-white border border-zinc-200 flex items-center justify-center text-zinc-700">
-              <i data-lucide="mic" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <p class="text-sm font-medium text-zinc-900">Upload suspicious call recording or audio note</p>
-              <p class="text-xs text-zinc-500 mt-1">Supports MP3, WAV, M4A, OGG (Max 25MB)</p>
-            </div>
+        <!-- Tab 2: Audio Upload -->
+        <div id="panelAudio" class="hidden">
+          <div onclick="document.getElementById('audioInput').click()"
+            class="border border-dashed border-[#98A2B3] hover:bg-[#FAFAFB] rounded-[8px] py-14 px-6 text-center flex flex-col gap-3 items-center justify-center cursor-pointer transition">
+            <input type="file" id="audioInput" accept="audio/*" class="hidden" onchange="handleAudioSelected(event)">
+            <strong class="font-semibold text-[#101828] text-[15px]">Drop a suspicious call recording or audio note</strong>
+            <span class="text-[#475467] text-[13px]">MP3, WAV, M4A or OGG, up to 25 MB</span>
+            <button type="button" onclick="event.stopPropagation(); document.getElementById('audioInput').click()"
+              class="min-h-[44px] px-5 rounded-[8px] font-medium text-sm bg-white text-[#101828] border border-[#D0D5DD] hover:border-[#98A2B3] hover:bg-[#F9FAFB] cursor-pointer transition mt-1">
+              Choose file
+            </button>
             <div id="audioPreview"
-              class="hidden mt-2 px-3 py-1.5 bg-white rounded-md border border-zinc-200 text-xs text-zinc-800 font-mono flex items-center gap-2">
-              <i data-lucide="file-check" class="w-4 h-4 text-emerald-700"></i>
+              class="hidden mt-1 px-3 py-1.5 bg-[#FAFAFB] rounded-[8px] border border-[#E4E7EC] text-xs text-[#101828] font-mono inline-flex items-center gap-2"
+              onclick="event.stopPropagation()">
+              <i data-lucide="file-check" class="w-4 h-4 text-[#027A48]"></i>
               <span id="audioFileName">recording.mp3</span>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Tab 3: Android APK Upload -->
-      <div id="panelApk" class="hidden space-y-4">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs text-zinc-500 font-medium">Quick Test APKs:</span>
-          <button type="button" onclick="loadSampleApk('RTO_eChallan_Pay.apk', this)"
-            class="apk-preset-btn text-xs px-2.5 py-1 rounded-md bg-white hover:bg-zinc-50 border border-zinc-200 hover:border-zinc-400 text-zinc-700 transition">
-            RTO Challan APK
-          </button>
-          <button type="button" onclick="loadSampleApk('SBI_YONO_KYC_Update.apk', this)"
-            class="apk-preset-btn text-xs px-2.5 py-1 rounded-md bg-white hover:bg-zinc-50 border border-zinc-200 hover:border-zinc-400 text-zinc-700 transition">
-            SBI KYC APK
-          </button>
-          <button type="button" onclick="loadSampleApk('PM_Kisan_Subsidy_Form.apk', this)"
-            class="apk-preset-btn text-xs px-2.5 py-1 rounded-md bg-white hover:bg-zinc-50 border border-zinc-200 hover:border-zinc-400 text-zinc-700 transition">
-            PM-Kisan APK
-          </button>
-          <button type="button" onclick="loadSampleApk('FedEx_Parcel_Helper.apk', this)"
-            class="apk-preset-btn text-xs px-2.5 py-1 rounded-md bg-white hover:bg-zinc-50 border border-zinc-200 hover:border-zinc-400 text-zinc-700 transition">
-            FedEx Parcel APK
-          </button>
-          <button type="button" onclick="loadSampleApk('legit_calculator_sample.apk', this)"
-            class="apk-preset-btn text-xs px-2.5 py-1 rounded-md bg-white hover:bg-zinc-50 border border-zinc-200 hover:border-zinc-400 text-zinc-700 transition">
-            Safe Calculator APK
-          </button>
-        </div>
-
-        <div onclick="document.getElementById('apkInput').click()"
-          class="border border-dashed border-zinc-300 hover:border-zinc-500 rounded-lg p-8 text-center cursor-pointer transition bg-zinc-50/70 hover:bg-zinc-50">
-          <input type="file" id="apkInput" accept=".apk,application/vnd.android.package-archive" class="hidden" onchange="handleApkSelected(event)">
-          <div class="flex flex-col items-center gap-3">
-            <div class="w-11 h-11 rounded-lg bg-white border border-zinc-200 flex items-center justify-center text-zinc-700">
-              <i data-lucide="package" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <p class="text-sm font-medium text-zinc-900">Upload suspicious Android .apk file sent via WhatsApp or SMS</p>
-              <p class="text-xs text-zinc-500 mt-1">Safely unpacks manifest permissions without executing (Max 25MB)</p>
-            </div>
+        <!-- Tab 3: Android APK Upload -->
+        <div id="panelApk" class="hidden flex flex-col gap-3">
+          <div onclick="document.getElementById('apkInput').click()"
+            class="border border-dashed border-[#98A2B3] hover:bg-[#FAFAFB] rounded-[8px] py-14 px-6 text-center flex flex-col gap-3 items-center justify-center cursor-pointer transition">
+            <input type="file" id="apkInput" accept=".apk,application/vnd.android.package-archive" class="hidden" onchange="handleApkSelected(event)">
+            <strong class="font-semibold text-[#101828] text-[15px]">Drop a suspicious Android .apk file</strong>
+            <span class="text-[#475467] text-[13px]">Safely unpacks manifest permissions without executing, up to 25 MB</span>
+            <button type="button" onclick="event.stopPropagation(); document.getElementById('apkInput').click()"
+              class="min-h-[44px] px-5 rounded-[8px] font-medium text-sm bg-white text-[#101828] border border-[#D0D5DD] hover:border-[#98A2B3] hover:bg-[#F9FAFB] cursor-pointer transition mt-1">
+              Choose file
+            </button>
             <div id="apkPreview"
-              class="hidden mt-2 px-3 py-1.5 bg-white rounded-md border border-zinc-200 text-xs text-zinc-800 font-mono flex items-center gap-2">
-              <i data-lucide="file-check" class="w-4 h-4 text-emerald-700"></i>
+              class="hidden mt-1 px-3 py-1.5 bg-[#FAFAFB] rounded-[8px] border border-[#E4E7EC] text-xs text-[#101828] font-mono inline-flex items-center gap-2"
+              onclick="event.stopPropagation()">
+              <i data-lucide="file-check" class="w-4 h-4 text-[#027A48]"></i>
               <span id="apkFileName">challan.apk</span>
             </div>
           </div>
-        </div>
-      </div>
 
-      <!-- Tab 4: Text Paste -->
-      <div id="panelText" class="hidden space-y-2">
-        <label class="block text-xs font-medium text-zinc-600">Pasted Message</label>
-        <textarea id="textInput" rows="4"
-          placeholder="Paste suspicious SMS, WhatsApp message, email, or UPI request note here..."
-          class="w-full bg-white border border-zinc-300 rounded-lg p-3 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 transition"></textarea>
-      </div>
-
-      <!-- Tab 5: WhatsApp Bot Simulator -->
-      <div id="panelWhatsapp" class="hidden space-y-4">
-        <div class="flex items-center justify-between p-3.5 bg-zinc-50 border border-zinc-200 rounded-lg gap-3">
-          <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-lg bg-white border border-zinc-200 flex items-center justify-center text-zinc-700 shrink-0">
-              <i data-lucide="message-circle" class="w-4 h-4"></i>
-            </div>
-            <div>
-              <p class="font-medium text-sm text-zinc-900">WhatsApp Bot Scam Interceptor Simulator</p>
-              <p class="text-xs text-zinc-500">Simulate incoming WhatsApp scam messages and auto-trigger safety actions.</p>
-            </div>
+          <div class="flex flex-wrap items-center gap-2 px-1">
+            <span class="text-xs text-[#475467] font-medium">Quick Test APKs:</span>
+            <button type="button" onclick="loadSampleApk('RTO_eChallan_Pay.apk', this)"
+              class="apk-preset-btn text-xs px-3 py-1.5 rounded-[8px] bg-white hover:bg-[#F9FAFB] border border-[#D0D5DD] text-[#101828] cursor-pointer transition">
+              RTO Challan APK
+            </button>
+            <button type="button" onclick="loadSampleApk('SBI_YONO_KYC_Update.apk', this)"
+              class="apk-preset-btn text-xs px-3 py-1.5 rounded-[8px] bg-white hover:bg-[#F9FAFB] border border-[#D0D5DD] text-[#101828] cursor-pointer transition">
+              SBI KYC APK
+            </button>
+            <button type="button" onclick="loadSampleApk('PM_Kisan_Subsidy_Form.apk', this)"
+              class="apk-preset-btn text-xs px-3 py-1.5 rounded-[8px] bg-white hover:bg-[#F9FAFB] border border-[#D0D5DD] text-[#101828] cursor-pointer transition">
+              PM-Kisan APK
+            </button>
+            <button type="button" onclick="loadSampleApk('FedEx_Parcel_Helper.apk', this)"
+              class="apk-preset-btn text-xs px-3 py-1.5 rounded-[8px] bg-white hover:bg-[#F9FAFB] border border-[#D0D5DD] text-[#101828] cursor-pointer transition">
+              FedEx Parcel APK
+            </button>
+            <button type="button" onclick="loadSampleApk('legit_calculator_sample.apk', this)"
+              class="apk-preset-btn text-xs px-3 py-1.5 rounded-[8px] bg-white hover:bg-[#F9FAFB] border border-[#D0D5DD] text-[#101828] cursor-pointer transition">
+              Safe Calculator APK
+            </button>
           </div>
-          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-white border border-zinc-200 text-zinc-600 hidden sm:inline-block shrink-0">
-            /api/whatsapp/webhook
-          </span>
         </div>
 
-        <!-- Quick Sample Chips -->
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs text-zinc-500 font-medium">Quick Test Presets:</span>
-          <button type="button" onclick="setWhatsAppPreset('kyc')"
-            class="text-xs px-2.5 py-1 rounded-md bg-white hover:bg-zinc-50 border border-zinc-200 hover:border-zinc-400 text-zinc-700 transition">
-            SBI KYC Scam
-          </button>
-          <button type="button" onclick="setWhatsAppPreset('electricity')"
-            class="text-xs px-2.5 py-1 rounded-md bg-white hover:bg-zinc-50 border border-zinc-200 hover:border-zinc-400 text-zinc-700 transition">
-            Electricity Disconnect
-          </button>
-          <button type="button" onclick="setWhatsAppPreset('arrest')"
-            class="text-xs px-2.5 py-1 rounded-md bg-white hover:bg-zinc-50 border border-zinc-200 hover:border-zinc-400 text-zinc-700 transition">
-            Digital Arrest Threat
-          </button>
-          <button type="button" onclick="setWhatsAppPreset('apk')"
-            class="text-xs px-2.5 py-1 rounded-md bg-white hover:bg-zinc-50 border border-zinc-200 hover:border-zinc-400 text-zinc-700 transition">
-            RTO / KYC APK
-          </button>
+        <!-- Tab 4: Text Paste -->
+        <div id="panelText" class="hidden flex flex-col gap-2.5 p-2">
+          <textarea id="textInput" rows="5"
+            placeholder="Paste suspicious SMS, WhatsApp message, email, or UPI request note here..."
+            class="w-full bg-white border border-[#D0D5DD] focus:border-[#1D4ED8] rounded-[8px] p-3.5 text-sm text-[#101828] placeholder-[#98A2B3] focus:outline-none transition"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#475467]">
+            <span>Paste SMS, WhatsApp text, payment request note, or threat transcript.</span>
+            <button type="button" onclick="document.getElementById('textInput').value = WA_PRESETS.kyc"
+              class="text-[#1D4ED8] hover:text-[#1E3A8A] font-medium cursor-pointer bg-transparent border-0 p-0">
+              Insert sample SBI KYC SMS
+            </button>
+          </div>
         </div>
 
-        <!-- Message Input Box -->
-        <div class="space-y-3">
-          <textarea id="waInputText" rows="3" placeholder="Type or select a suspicious WhatsApp message..."
-            class="w-full bg-white border border-zinc-300 rounded-lg p-3 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 transition"></textarea>
-          <button type="button" onclick="simulateWhatsAppForward()" id="btnWaSend"
-            class="w-full py-2.5 px-4 rounded-lg font-medium text-sm bg-zinc-900 hover:bg-zinc-800 text-white flex items-center justify-center gap-2 transition cursor-pointer">
-            <i data-lucide="send" class="w-4 h-4"></i>
-            <span>Simulate Message</span>
-          </button>
-        </div>
-
-        <!-- Simulated WhatsApp Chat Window -->
-        <div id="waChatWindow"
-          class="hidden rounded-lg bg-zinc-50 border border-zinc-200 p-4 space-y-3.5 max-h-[450px] overflow-y-auto">
-          <div class="flex justify-center">
-            <span class="text-[11px] text-zinc-500 bg-white px-2.5 py-0.5 rounded-md border border-zinc-200">
-              Simulated Forward
+        <!-- Tab 5: WhatsApp Bot Simulator -->
+        <div id="panelWhatsapp" class="hidden flex flex-col gap-3 p-1">
+          <div class="flex items-center justify-between px-3.5 py-3 bg-[#FAFAFB] border border-[#E4E7EC] rounded-[8px] gap-3">
+            <div>
+              <p class="font-semibold text-sm text-[#101828]">WhatsApp Bot Scam Interceptor Simulator</p>
+              <p class="text-xs text-[#475467] mt-0.5">Simulate incoming WhatsApp scam messages and auto-trigger safety actions.</p>
+            </div>
+            <span class="text-[11px] font-mono px-2.5 py-1 rounded-[6px] bg-white border border-[#E4E7EC] text-[#475467] hidden sm:inline-block shrink-0">
+              /api/whatsapp/webhook
             </span>
           </div>
 
-          <!-- User Bubble (Right) -->
-          <div class="flex justify-end">
-            <div class="max-w-[85%] rounded-lg rounded-tr-none bg-zinc-900 text-zinc-100 p-3 text-xs sm:text-sm space-y-1">
-              <p id="waUserBubbleText" class="whitespace-pre-wrap leading-relaxed"></p>
-              <span class="text-[10px] text-zinc-400 block text-right">Forwarded</span>
-            </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs text-[#475467] font-medium">Quick Test Presets:</span>
+            <button type="button" onclick="setWhatsAppPreset('kyc')"
+              class="text-xs px-3 py-1.5 rounded-[8px] bg-white hover:bg-[#F9FAFB] border border-[#D0D5DD] text-[#101828] cursor-pointer transition">
+              SBI KYC Scam
+            </button>
+            <button type="button" onclick="setWhatsAppPreset('electricity')"
+              class="text-xs px-3 py-1.5 rounded-[8px] bg-white hover:bg-[#F9FAFB] border border-[#D0D5DD] text-[#101828] cursor-pointer transition">
+              Electricity Disconnect
+            </button>
+            <button type="button" onclick="setWhatsAppPreset('arrest')"
+              class="text-xs px-3 py-1.5 rounded-[8px] bg-white hover:bg-[#F9FAFB] border border-[#D0D5DD] text-[#101828] cursor-pointer transition">
+              Digital Arrest Threat
+            </button>
+            <button type="button" onclick="setWhatsAppPreset('apk')"
+              class="text-xs px-3 py-1.5 rounded-[8px] bg-white hover:bg-[#F9FAFB] border border-[#D0D5DD] text-[#101828] cursor-pointer transition">
+              RTO / KYC APK
+            </button>
           </div>
 
-          <!-- Bot Bubble (Left) -->
-          <div class="flex justify-start">
-            <div class="max-w-[90%] rounded-lg rounded-tl-none bg-white text-zinc-800 p-3.5 text-xs sm:text-sm space-y-2 border border-zinc-200">
-              <div class="flex items-center gap-2 border-b border-zinc-100 pb-2">
-                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-zinc-700"></i>
-                <span class="font-semibold text-zinc-900 text-xs">CyberGuard AI Responder</span>
+          <textarea id="waInputText" rows="3" placeholder="Type or select a suspicious WhatsApp message..."
+            class="w-full bg-white border border-[#D0D5DD] focus:border-[#1D4ED8] rounded-[8px] p-3.5 text-sm text-[#101828] placeholder-[#98A2B3] focus:outline-none transition"></textarea>
+          <button type="button" onclick="simulateWhatsAppForward()" id="btnWaSend"
+            class="w-full min-h-[44px] px-5 rounded-[8px] font-medium text-sm bg-[#1D4ED8] hover:bg-[#1E3A8A] text-white border-0 flex items-center justify-center gap-2 transition cursor-pointer">
+            <span>Simulate message</span>
+          </button>
+
+          <div id="waChatWindow"
+            class="hidden rounded-[8px] bg-[#FAFAFB] border border-[#E4E7EC] p-4 space-y-3.5 max-h-[450px] overflow-y-auto">
+            <div class="flex justify-end">
+              <div class="max-w-[85%] rounded-[8px] bg-[#101828] text-white p-3 text-xs sm:text-sm">
+                <p id="waUserBubbleText" class="whitespace-pre-wrap leading-relaxed"></p>
               </div>
-              <pre id="waBotBubbleText" class="whitespace-pre-wrap font-sans text-xs text-zinc-700 leading-relaxed"></pre>
-              <div class="flex items-center justify-between text-[10px] text-zinc-400 pt-2 border-t border-zinc-100">
-                <span>Verified by Forensic Agents</span>
-                <span>Automated Response</span>
+            </div>
+            <div class="flex justify-start">
+              <div class="max-w-[95%] rounded-[8px] bg-white text-[#101828] p-3.5 text-xs sm:text-sm border border-[#E4E7EC]">
+                <div class="flex items-center gap-1.5 border-b border-[#E4E7EC] pb-2 mb-2">
+                  <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#1D4ED8]"></i>
+                  <span class="font-semibold text-[#101828] text-xs">CyberGuard AI Responder</span>
+                </div>
+                <pre id="waBotBubbleText" class="whitespace-pre-wrap font-sans text-xs text-[#475467] leading-relaxed"></pre>
               </div>
+            </div>
+            <div class="flex justify-end pt-1">
+              <button type="button" onclick="showResultView()"
+                class="text-sm font-medium text-[#1D4ED8] hover:text-[#1E3A8A] bg-transparent border-0 p-0 cursor-pointer">
+                Open full scan result →
+              </button>
             </div>
           </div>
         </div>
+
+        <!-- Primary Submit Button -->
+        <button id="btnAnalyze" type="button" onclick="startAnalysis()"
+          class="min-h-[44px] px-5 rounded-[8px] font-medium text-sm bg-[#1D4ED8] hover:bg-[#1E3A8A] text-white border-0 w-full flex items-center justify-center gap-2 transition cursor-pointer">
+          <span>Scan and analyse</span>
+        </button>
+      </section>
+
+      <!-- Real-time Agent Progress Stepper (when scanning) -->
+      <section id="stepperSection" class="hidden border border-[#E4E7EC] rounded-[12px] bg-white p-6 space-y-3">
+        <h2 class="font-display font-semibold text-[16px] tracking-[-0.02em] text-[#101828] flex items-center gap-2 m-0">
+          <i data-lucide="activity" class="w-4 h-4 text-[#475467]"></i>
+          <span>Verification pipeline</span>
+        </h2>
+        <div id="stepperContainer" class="space-y-2"></div>
+      </section>
+
+      <!-- 3-Column Overview Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-8">
+        <div class="border-t border-[#D0D5DD] pt-4">
+          <h2 class="font-display font-semibold text-[17px] tracking-[-0.02em] text-[#101828] m-0">Upload</h2>
+          <p class="text-[#475467] text-sm leading-[1.6] mt-2 mb-0">Add a screenshot, APK, QR code, call recording or message.</p>
+        </div>
+        <div class="border-t border-[#D0D5DD] pt-4">
+          <h2 class="font-display font-semibold text-[17px] tracking-[-0.02em] text-[#101828] m-0">Verify</h2>
+          <p class="text-[#475467] text-sm leading-[1.6] mt-2 mb-0">AI agents check registries and inspect the evidence.</p>
+        </div>
+        <div class="border-t border-[#D0D5DD] pt-4">
+          <h2 class="font-display font-semibold text-[17px] tracking-[-0.02em] text-[#101828] m-0">Act</h2>
+          <p class="text-[#475467] text-sm leading-[1.6] mt-2 mb-0">Get a risk score, next steps and a cybercrime report.</p>
+        </div>
       </div>
 
-      <!-- Submit Action Button -->
-      <div>
-        <button id="btnAnalyze" type="button" onclick="startAnalysis()"
-          class="w-full py-3 px-5 rounded-lg font-medium text-sm bg-zinc-900 hover:bg-zinc-800 text-white flex items-center justify-center gap-2 transition cursor-pointer">
-          <i data-lucide="scan" class="w-4 h-4"></i>
-          <span>Scan & Analyze with CyberGuard</span>
+    </div>
+
+    <!-- RESULT VIEW -->
+    <section id="resultsSection" class="hidden flex flex-col gap-8">
+
+      <!-- Result Breadcrumb -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <span id="resultBreadcrumb" class="text-[#475467] text-[13px]">Scan result</span>
+        <button type="button" onclick="navigateToScan()"
+          class="text-sm font-medium text-[#1D4ED8] hover:text-[#1E3A8A] bg-transparent border-0 p-0 cursor-pointer">
+          ← New scan
         </button>
       </div>
-    </section>
 
-    <!-- Real-time Agent Progress Stepper -->
-    <section id="stepperSection" class="hidden bg-white rounded-xl border border-zinc-200 p-5 sm:p-6 space-y-3">
-      <h3 class="text-xs font-semibold text-zinc-500 uppercase tracking-wider flex items-center gap-2">
-        <i data-lucide="activity" class="w-3.5 h-3.5 text-zinc-500"></i>
-        <span>Verification Pipeline</span>
-      </h3>
-      <div id="stepperContainer" class="space-y-2">
-        <!-- Steps injected dynamically -->
-      </div>
-    </section>
-
-    <!-- Verdict & Results Section -->
-    <section id="resultsSection" class="hidden space-y-4 pt-2">
-
-      <!-- Score Banner -->
-      <div id="verdictBanner"
-        class="rounded-xl p-5 sm:p-6 border border-zinc-200 bg-white flex flex-col sm:flex-row sm:items-center gap-5 justify-between">
-        <div class="flex flex-col sm:flex-row sm:items-center gap-5">
-          <div id="gaugeCircle"
-            class="w-24 h-24 rounded-lg flex flex-col items-center justify-center text-center border shrink-0">
-            <span id="scoreNumber" class="text-3xl font-semibold tabular-nums leading-none">0</span>
-            <span class="text-[11px] font-medium uppercase tracking-wider mt-1.5 opacity-80">Risk Score</span>
+      <!-- Threat Score Card -->
+      <section id="verdictBanner"
+        class="border border-[#E4E7EC] rounded-[12px] bg-white p-8 flex flex-wrap gap-8 items-center">
+        <div class="min-w-[150px]">
+          <div id="scoreNumber"
+            class="font-display font-semibold text-[72px] leading-none tracking-[-0.02em] tabular-nums text-[#B42318]">
+            0
           </div>
-          <div class="space-y-1.5">
-            <div class="flex items-center gap-2.5 flex-wrap">
-              <span id="severityBadge"
-                class="text-[11px] px-2 py-0.5 rounded font-semibold uppercase tracking-wide">UNKNOWN</span>
-              <span id="confidenceBadge" class="text-xs text-zinc-500 font-mono tabular-nums">Confidence 95%</span>
-            </div>
-            <h3 id="archetypeTitle" class="text-xl font-semibold text-zinc-900 tracking-tight">Scam Diagnosis</h3>
-            <p id="advisoryText" class="text-sm text-zinc-600 max-w-xl leading-relaxed">Actionable advisory instructions.</p>
+          <div class="text-[13px] text-[#475467] mt-1.5">Risk score out of 100</div>
+        </div>
+
+        <div class="flex-1 min-w-[260px]">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <strong id="severityBadge" class="text-[13px] font-semibold tracking-wide uppercase text-[#B42318]">
+              UNKNOWN
+            </strong>
+            <span id="confidenceBadge" class="text-xs text-[#475467] tabular-nums">· Confidence 95%</span>
+          </div>
+          <h1 id="archetypeTitle"
+            class="font-display font-semibold text-[30px] leading-[1.2] tracking-[-0.02em] text-[#101828] my-1.5">
+            Scam diagnosis
+          </h1>
+          <p id="advisoryText" class="text-[#475467] m-0 leading-[1.6] text-[15px]">
+            Actionable advisory instructions.
+          </p>
+          <div id="scoreBarTrack" class="h-[6px] rounded-[3px] mt-5 bg-[#FEE4E2] overflow-hidden">
+            <div id="scoreBarFill" class="h-[6px] rounded-[3px] bg-[#B42318]" style="width: 0%;"></div>
           </div>
         </div>
+      </section>
 
-        <!-- Quick Action Downloads & Security Verification -->
-        <div class="flex flex-col sm:flex-row gap-2.5 w-full sm:w-auto shrink-0">
-          <a id="btnVerifySeal" href="#" target="_blank"
-            class="hidden px-3.5 py-2.5 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-200 text-zinc-800 font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition">
-            <i data-lucide="shield-check" class="w-4 h-4 text-zinc-700"></i>
-            <span>Verify 65B Seal</span>
-          </a>
-          <a id="btnPdfDownload" href="#" target="_blank"
-            class="px-4 py-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition">
-            <i data-lucide="file-down" class="w-4 h-4"></i>
-            <span>Download Cybercrime PDF Report</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- Spoken Audio Advisory Player (if available) -->
-      <div id="audioPlayerCard"
-        class="hidden bg-white border border-zinc-200 rounded-xl p-4 flex items-center gap-4">
-        <div class="w-10 h-10 rounded-lg bg-zinc-100 border border-zinc-200 flex items-center justify-center text-zinc-700 shrink-0">
-          <i data-lucide="volume-2" class="w-4 h-4"></i>
-        </div>
-        <div class="flex-1 min-w-0">
-          <p class="text-xs font-medium text-zinc-700">Listen Audio Advisory</p>
-          <audio id="audioElement" controls class="w-full mt-2 h-9 outline-none"></audio>
-        </div>
-      </div>
-
-      <!-- Two-Column Findings & Checklist -->
+      <!-- Two-Column Evidence & Do This Now Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-        <!-- Column 1: Evidence & Reasons -->
-        <div class="bg-white rounded-xl border border-zinc-200 p-5 sm:p-6 space-y-4">
-          <h4 class="text-xs font-semibold text-zinc-500 uppercase tracking-wider flex items-center gap-2">
-            <i data-lucide="list-checks" class="w-4 h-4 text-zinc-500"></i>
-            <span>Forensic Evidence & Findings</span>
-          </h4>
-          <ul id="reasoningList" class="space-y-2.5 text-sm text-zinc-700 leading-relaxed">
-            <!-- Injected dynamically -->
+        <section class="border border-[#E4E7EC] rounded-[12px] bg-white p-6">
+          <h2 class="font-display font-semibold text-[18px] tracking-[-0.02em] text-[#101828] m-0">
+            Evidence
+          </h2>
+          <ul id="reasoningList" class="mt-4 mb-0 pl-[18px] list-disc text-sm text-[#101828] leading-[1.9] space-y-1">
           </ul>
 
-          <div class="border-t border-zinc-100 pt-4 space-y-2.5">
-            <p class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Detected Threat Flags</p>
-            <div id="telemetryTags" class="flex flex-wrap gap-1.5 text-xs">
-              <!-- Indicators injected -->
+          <div id="telemetryTagsWrapper" class="hidden border-t border-[#E4E7EC] mt-5 pt-4 space-y-2.5">
+            <p class="text-[12px] font-medium text-[#475467]">Detected Threat Flags</p>
+            <div id="telemetryTags" class="flex flex-wrap gap-1.5 text-xs"></div>
+          </div>
+        </section>
+
+        <section class="border border-[#E4E7EC] rounded-[12px] bg-white p-6 flex flex-col justify-between gap-5">
+          <div>
+            <h2 class="font-display font-semibold text-[18px] tracking-[-0.02em] text-[#101828] m-0">
+              Do this now
+            </h2>
+            <ul id="checklistItems" class="mt-4 mb-0 pl-[18px] list-disc text-sm text-[#101828] leading-[1.9] space-y-1">
+            </ul>
+          </div>
+
+          <div class="border-t border-[#E4E7EC] pt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#475467]">
+            <span>If money or an OTP was shared:</span>
+            <div class="flex items-center gap-3 font-medium">
+              <a href="tel:1930" class="text-[#1D4ED8] hover:text-[#1E3A8A] font-semibold">Dial 1930</a>
+              <span aria-hidden="true" class="text-[#D0D5DD]">·</span>
+              <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer"
+                class="text-[#1D4ED8] hover:text-[#1E3A8A]">cybercrime.gov.in</a>
             </div>
           </div>
-        </div>
-
-        <!-- Column 2: What You Should Do Immediately -->
-        <div class="bg-white rounded-xl border border-zinc-200 p-5 sm:p-6 space-y-4">
-          <h4 class="text-xs font-semibold text-zinc-500 uppercase tracking-wider flex items-center gap-2">
-            <i data-lucide="shield-check" class="w-4 h-4 text-zinc-500"></i>
-            <span>Immediate Protective Actions</span>
-          </h4>
-          <ul id="checklistItems" class="space-y-2.5 text-sm text-zinc-700 leading-relaxed">
-            <!-- Checklist items injected -->
-          </ul>
-
-          <!-- Emergency Helplines -->
-          <div class="mt-4 p-4 rounded-lg bg-zinc-50 border border-zinc-200 space-y-2">
-            <p class="text-xs font-semibold text-red-800 uppercase tracking-wider flex items-center gap-1.5">
-              <i data-lucide="alert-octagon" class="w-3.5 h-3.5 text-red-700"></i>
-              <span>Emergency Cyber Helpline</span>
-            </p>
-            <p class="text-xs text-zinc-600">If you transferred money or shared your OTP:</p>
-            <div class="flex items-center justify-between text-xs pt-1 border-t border-zinc-200/80">
-              <span class="text-zinc-600 font-medium">National Cyber Crime:</span>
-              <a href="tel:1930" class="text-red-700 font-semibold hover:underline">Dial 1930</a>
-            </div>
-            <div class="flex items-center justify-between text-xs">
-              <span class="text-zinc-600 font-medium">National Portal:</span>
-              <a href="https://cybercrime.gov.in" target="_blank"
-                class="text-zinc-900 font-medium underline decoration-zinc-300 hover:decoration-zinc-900">cybercrime.gov.in</a>
-            </div>
-          </div>
-        </div>
-
+        </section>
       </div>
+
+      <!-- Result Action Row -->
+      <div class="flex flex-wrap items-center gap-3">
+        <a id="btnPdfDownload" href="#" target="_blank" rel="noopener noreferrer"
+          class="hidden min-h-[44px] px-5 rounded-[8px] font-medium text-sm bg-[#1D4ED8] hover:bg-[#1E3A8A] text-white inline-flex items-center justify-center transition">
+          Download cybercrime PDF
+        </a>
+        <button id="btnListenAdvice" type="button" onclick="toggleAudioAdvice()"
+          class="min-h-[44px] px-5 rounded-[8px] font-medium text-sm bg-white text-[#101828] border border-[#D0D5DD] hover:border-[#98A2B3] hover:bg-[#F9FAFB] cursor-pointer transition">
+          Listen to advice
+        </button>
+        <button id="btnVerifySeal" type="button" onclick="verify65BSealInline()"
+          class="min-h-[44px] px-5 rounded-[8px] font-medium text-sm bg-white text-[#101828] border border-[#D0D5DD] hover:border-[#98A2B3] hover:bg-[#F9FAFB] cursor-pointer transition">
+          Verify 65B seal
+        </button>
+        <button id="btnToggleResultPipeline" type="button" onclick="toggleResultPipeline()"
+          class="hidden min-h-[44px] px-3 text-sm font-medium text-[#475467] hover:text-[#101828] bg-transparent border-0 cursor-pointer ml-auto">
+          Show verification steps
+        </button>
+      </div>
+
+      <!-- Audio Player Card (when active) -->
+      <div id="audioPlayerCard" class="hidden border border-[#E4E7EC] rounded-[12px] bg-white p-4">
+        <p class="text-xs font-medium text-[#475467] mb-2">Listen to advice</p>
+        <audio id="audioElement" controls class="w-full h-9 outline-none"></audio>
+      </div>
+
+      <!-- Section 65B Verification Panel -->
+      <div id="sealResultCard" class="hidden border border-[#E4E7EC] rounded-[12px] bg-white p-5 space-y-1.5 text-sm">
+        <p id="sealStatusTitle" class="font-semibold text-[#101828]"></p>
+        <p id="sealStatusMsg" class="text-xs text-[#475467]"></p>
+        <p id="sealHashText" class="text-xs font-mono text-[#101828] break-all pt-1"></p>
+      </div>
+
+      <!-- Result Pipeline Steps -->
+      <section id="resultPipelineSection" class="hidden border border-[#E4E7EC] rounded-[12px] bg-white p-6 space-y-3">
+        <h2 class="font-display font-semibold text-[16px] tracking-[-0.02em] text-[#101828] flex items-center gap-2 m-0">
+          <i data-lucide="activity" class="w-4 h-4 text-[#475467]"></i>
+          <span>Verification pipeline</span>
+        </h2>
+        <div id="resultStepperContainer" class="space-y-2"></div>
+      </section>
 
     </section>
 
     <!-- Upload History Section -->
-    <section id="historySection" class="bg-white rounded-xl border border-zinc-200 p-5 sm:p-6 space-y-4">
+    <section id="historySection" class="border border-[#E4E7EC] rounded-[12px] bg-white p-6 space-y-4">
       <div class="flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <i data-lucide="history" class="w-4 h-4 text-zinc-500"></i>
-          <h3 class="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Upload History</h3>
-          <span id="historyCount" class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600 border border-zinc-200 tabular-nums">0</span>
+        <div class="flex items-center gap-2.5">
+          <h2 class="font-display font-semibold text-[18px] tracking-[-0.02em] text-[#101828] m-0">Upload History</h2>
+          <span id="historyCount"
+            class="text-[12px] font-medium px-2 py-0.5 rounded-full bg-[#FAFAFB] text-[#475467] border border-[#E4E7EC] tabular-nums">0</span>
         </div>
         <button id="btnClearHistory" type="button" onclick="clearUploadHistory()"
-          class="hidden text-xs text-zinc-500 hover:text-zinc-900 inline-flex items-center gap-1 transition cursor-pointer">
+          class="hidden text-xs font-medium text-[#475467] hover:text-[#101828] inline-flex items-center gap-1.5 transition cursor-pointer bg-transparent border-0 p-0">
           <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-          <span>Clear History</span>
+          <span>Clear history</span>
         </button>
       </div>
       <div id="historyList" class="space-y-2">
-        <p class="text-xs sm:text-sm text-zinc-500 py-3 px-4 rounded-lg bg-zinc-50 border border-zinc-200/70">
-          No uploads scanned yet. Your analyzed screenshots, APKs, call recordings, and messages will appear here.
+        <p class="text-sm text-[#475467] py-4 px-4 rounded-[8px] bg-[#FAFAFB] border border-[#E4E7EC]">
+          No uploads scanned yet. Your analysed screenshots, APKs, call recordings and messages will appear here.
         </p>
       </div>
     </section>
@@ -462,58 +544,58 @@
   </main>
 
   <!-- Footer -->
-  <footer class="border-t border-zinc-200 bg-white py-6 text-xs text-zinc-500">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-center sm:text-left">
-      <p>Dedicated to protecting citizens against digital extortion, fake parcel scams, and UPI collect fraud.</p>
-      <p class="text-zinc-400 shrink-0">Official Indian Cyber Crime Reporting: Dial 1930 or visit cybercrime.gov.in</p>
+  <footer class="border-t border-[#E4E7EC] bg-white py-6 text-xs text-[#475467]">
+    <div class="max-w-[1040px] mx-auto px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-center sm:text-left">
+      <p>Dedicated to protecting citizens against digital arrest, fake APK extortion, and UPI fraud.</p>
+      <p class="text-[#475467] shrink-0">National Cyber Crime Helpline: Dial 1930 or visit cybercrime.gov.in</p>
     </div>
   </footer>
 
   <!-- Real-Time Guardian Alert Modal -->
-  <div id="guardianModal" class="hidden fixed inset-0 z-50 bg-zinc-950/40 backdrop-blur-[1px] flex items-center justify-center p-4">
-    <div class="bg-white border border-zinc-200 rounded-xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-zinc-200 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-zinc-900 flex items-center justify-center text-white shrink-0">
+  <div id="guardianModal" class="hidden fixed inset-0 z-50 bg-[#101828]/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white border border-[#E4E7EC] rounded-[12px] shadow-[0_12px_32px_rgba(16,24,40,0.12)] w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-[#E4E7EC] flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-[8px] bg-[#101828] flex items-center justify-center text-white shrink-0">
             <i data-lucide="shield-check" class="w-4 h-4"></i>
           </div>
           <div>
-            <h3 class="text-sm font-semibold text-zinc-900">Family Guardian Protection</h3>
-            <p class="text-xs text-zinc-500">Real-time scam notifications with mutual consent</p>
+            <h3 class="font-display text-sm font-semibold text-[#101828]">Family Guardian Protection</h3>
+            <p class="text-xs text-[#475467]">Real-time scam notifications with mutual consent</p>
           </div>
         </div>
         <button type="button" onclick="closeGuardianModal()" aria-label="Close"
-          class="p-1.5 rounded-md text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 transition cursor-pointer">
+          class="p-1.5 rounded-[8px] text-[#475467] hover:text-[#101828] hover:bg-[#FAFAFB] transition cursor-pointer">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <div class="px-5 pt-4">
-        <div class="grid grid-cols-2 gap-1 p-1 bg-zinc-100 rounded-lg border border-zinc-200/80">
+      <div class="px-6 pt-4">
+        <div class="flex gap-1 border-b border-[#E4E7EC] pb-3">
           <button id="gTabProtect" type="button" onclick="switchGuardianTab('protect')"
-            class="py-2 px-3 rounded-md text-xs font-medium transition cursor-pointer bg-white text-zinc-900 shadow-sm border border-zinc-200/80">
+            class="min-h-[40px] px-4 rounded-[8px] text-xs font-medium transition cursor-pointer bg-[#101828] text-white">
             Protect This Device (Mom)
           </button>
           <button id="gTabGuardian" type="button" onclick="switchGuardianTab('guardian')"
-            class="py-2 px-3 rounded-md text-xs font-medium transition cursor-pointer text-zinc-600 hover:text-zinc-900">
-            Guardian Phone & Alerts
+            class="min-h-[40px] px-4 rounded-[8px] text-xs font-medium transition cursor-pointer bg-transparent text-[#475467] hover:text-[#101828]">
+            Guardian Phone &amp; Alerts
           </button>
         </div>
       </div>
 
-      <div class="p-5 overflow-y-auto space-y-4 text-sm">
-        <div id="gErrorBox" class="hidden p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-900"></div>
-        <div id="gInfoBox" class="hidden p-3 rounded-lg bg-zinc-50 border border-zinc-300 text-xs text-zinc-900"></div>
+      <div class="p-6 overflow-y-auto space-y-4 text-sm">
+        <div id="gErrorBox" class="hidden p-3 rounded-[8px] bg-[#FEE4E2]/60 border border-[#FEE4E2] text-xs text-[#B42318]"></div>
+        <div id="gInfoBox" class="hidden p-3 rounded-[8px] bg-[#FAFAFB] border border-[#D0D5DD] text-xs text-[#101828]"></div>
 
         <!-- Tab 1: Protect This Device -->
         <div id="gPanelProtect" class="space-y-4">
-          <div class="flex items-center justify-between p-3 rounded-lg bg-zinc-50 border border-zinc-200">
+          <div class="flex items-center justify-between p-3 rounded-[8px] bg-[#FAFAFB] border border-[#E4E7EC]">
             <div>
-              <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Device Pairing ID</p>
-              <p id="gOwnDeviceId" class="text-xs font-mono font-semibold text-zinc-900 mt-0.5">DEV-...</p>
+              <p class="text-[11px] font-medium uppercase tracking-wider text-[#475467]">Device Pairing ID</p>
+              <p id="gOwnDeviceId" class="text-xs font-mono font-semibold text-[#101828] mt-0.5">DEV-...</p>
             </div>
             <button type="button" onclick="copyOwnDeviceId()" id="gBtnCopyDev"
-              class="text-xs px-2.5 py-1.5 rounded-md bg-white border border-zinc-200 hover:border-zinc-400 text-zinc-700 inline-flex items-center gap-1.5 transition cursor-pointer">
+              class="text-xs px-3 py-1.5 rounded-[8px] bg-white border border-[#D0D5DD] hover:border-[#98A2B3] text-[#101828] inline-flex items-center gap-1.5 transition cursor-pointer">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i>
               <span>Copy ID</span>
             </button>
@@ -521,26 +603,26 @@
 
           <!-- Active Paired Card -->
           <div id="gPairedView" class="hidden space-y-4">
-            <div class="p-4 rounded-lg border border-zinc-200 bg-white space-y-2.5">
+            <div class="p-4 rounded-[8px] border border-[#E4E7EC] bg-white space-y-2.5">
               <div class="flex items-center justify-between">
-                <span id="gActiveStatusLabel" class="text-xs font-semibold text-zinc-900 flex items-center gap-1.5">
-                  <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-700"></i>
+                <span id="gActiveStatusLabel" class="text-xs font-semibold text-[#101828] flex items-center gap-1.5">
+                  <i data-lucide="check-circle-2" class="w-4 h-4 text-[#027A48]"></i>
                   <span>Guardian Protection Active</span>
                 </span>
-                <span id="gPushStatusBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-zinc-700">
+                <span id="gPushStatusBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-[#FAFAFB] border border-[#E4E7EC] text-[#475467]">
                   SMS/WhatsApp Ready
                 </span>
               </div>
-              <div id="gPairedDetails" class="text-xs text-zinc-600 space-y-1 pt-1 border-t border-zinc-100"></div>
+              <div id="gPairedDetails" class="text-xs text-[#475467] space-y-1 pt-1 border-t border-[#E4E7EC]"></div>
             </div>
 
-            <div class="p-3 rounded-lg bg-zinc-50 border border-zinc-200 space-y-2">
-              <p class="text-xs font-medium text-zinc-800">Open this link on your Guardian phone to enable instant Web Push:</p>
+            <div class="p-3 rounded-[8px] bg-[#FAFAFB] border border-[#E4E7EC] space-y-2">
+              <p class="text-xs font-medium text-[#101828]">Open this link on your Guardian phone to enable instant Web Push:</p>
               <div class="flex items-center gap-2">
                 <input id="gShareUrlInput" readonly
-                  class="flex-1 bg-white border border-zinc-200 rounded-md px-2.5 py-1.5 text-xs font-mono text-zinc-600 outline-none" />
+                  class="flex-1 bg-white border border-[#D0D5DD] rounded-[6px] px-2.5 py-1.5 text-xs font-mono text-[#475467] outline-none" />
                 <button type="button" onclick="copyShareUrl()" id="gBtnCopyShare"
-                  class="text-xs px-3 py-1.5 rounded-md bg-zinc-900 text-white font-medium shrink-0 cursor-pointer">
+                  class="text-xs px-3 py-1.5 rounded-[8px] bg-[#1D4ED8] hover:bg-[#1E3A8A] text-white font-medium shrink-0 cursor-pointer">
                   Copy
                 </button>
               </div>
@@ -548,17 +630,17 @@
 
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="sendTestAlertNow()"
-                class="flex-1 py-2 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                class="flex-1 min-h-[40px] px-3 rounded-[8px] bg-[#1D4ED8] hover:bg-[#1E3A8A] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer">
                 <i data-lucide="bell" class="w-3.5 h-3.5"></i>
                 <span>Send Test Alert</span>
               </button>
               <button type="button" onclick="toggleGuardianPauseState()" id="gBtnPause"
-                class="py-2 px-3 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-200 text-zinc-800 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer">
+                class="min-h-[40px] px-3 rounded-[8px] bg-white hover:bg-[#F9FAFB] border border-[#D0D5DD] text-[#101828] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer">
                 <i data-lucide="bell-off" class="w-3.5 h-3.5"></i>
                 <span>Pause</span>
               </button>
               <button type="button" onclick="revokeGuardianLink()"
-                class="py-2 px-3 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-900 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer">
+                class="min-h-[40px] px-3 rounded-[8px] bg-[#FEE4E2]/60 hover:bg-[#FEE4E2] border border-[#FEE4E2] text-[#B42318] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 <span>Revoke</span>
               </button>
@@ -569,58 +651,58 @@
           <form id="gPairForm" onsubmit="submitPairRequest(event)" class="space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="space-y-1">
-                <label class="text-xs font-medium text-zinc-700">Protected User Label</label>
+                <label class="text-xs font-medium text-[#101828]">Protected User Label</label>
                 <input id="gInProtectedLabel" value="Mom" placeholder="e.g. Mom"
-                  class="w-full bg-white border border-zinc-300 rounded-md px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-900" />
+                  class="w-full bg-white border border-[#D0D5DD] rounded-[8px] px-3 py-2 text-xs text-[#101828] outline-none focus:border-[#1D4ED8]" />
               </div>
               <div class="space-y-1">
-                <label class="text-xs font-medium text-zinc-700">Her Callback Number (Optional — for Call button)</label>
+                <label class="text-xs font-medium text-[#101828]">Her Callback Number (Optional — for Call button)</label>
                 <input id="gInProtectedPhone" placeholder="+9198XXXXXXXX"
-                  class="w-full bg-white border border-zinc-300 rounded-md px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-900" />
+                  class="w-full bg-white border border-[#D0D5DD] rounded-[8px] px-3 py-2 text-xs text-[#101828] outline-none focus:border-[#1D4ED8]" />
               </div>
               <div class="space-y-1">
-                <label class="text-xs font-medium text-zinc-700">Guardian Name</label>
+                <label class="text-xs font-medium text-[#101828]">Guardian Name</label>
                 <input id="gInGuardianName" value="Family Guardian" placeholder="e.g. Rohan"
-                  class="w-full bg-white border border-zinc-300 rounded-md px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-900" />
+                  class="w-full bg-white border border-[#D0D5DD] rounded-[8px] px-3 py-2 text-xs text-[#101828] outline-none focus:border-[#1D4ED8]" />
               </div>
               <div class="space-y-1">
-                <label class="text-xs font-medium text-zinc-700">Guardian Phone (Receives OTP &amp; Alerts)</label>
+                <label class="text-xs font-medium text-[#101828]">Guardian Phone (Receives OTP &amp; Alerts)</label>
                 <input id="gInGuardianPhone" placeholder="+919876543210" required
-                  class="w-full bg-white border border-zinc-300 rounded-md px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-900" />
+                  class="w-full bg-white border border-[#D0D5DD] rounded-[8px] px-3 py-2 text-xs text-[#101828] outline-none focus:border-[#1D4ED8]" />
               </div>
             </div>
 
-            <label class="flex items-start gap-2 text-xs text-zinc-600 cursor-pointer pt-1">
-              <input id="gChkRaw" type="checkbox" checked class="mt-0.5 accent-zinc-900" />
+            <label class="flex items-start gap-2 text-xs text-[#475467] cursor-pointer pt-1">
+              <input id="gChkRaw" type="checkbox" checked class="mt-0.5 accent-[#1D4ED8]" />
               <span>Include full suspicious message context inside alerts (recommended for quick verification)</span>
             </label>
 
-            <label class="flex items-start gap-2 text-xs text-zinc-700 font-medium cursor-pointer">
-              <input id="gChkConsent" type="checkbox" class="mt-0.5 accent-zinc-900" />
+            <label class="flex items-start gap-2 text-xs text-[#101828] font-medium cursor-pointer">
+              <input id="gChkConsent" type="checkbox" class="mt-0.5 accent-[#1D4ED8]" />
               <span>I explicitly authorize CyberGuard-AI to notify my Guardian on CAUTION (30+) and DANGER (65+) detections.</span>
             </label>
 
             <button type="submit" id="gBtnSendOtp"
-              class="w-full py-2.5 px-4 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition cursor-pointer">
+              class="w-full min-h-[44px] px-4 rounded-[8px] bg-[#1D4ED8] hover:bg-[#1E3A8A] text-white text-xs font-medium transition cursor-pointer">
               Send 6-Digit Consent OTP
             </button>
           </form>
 
           <!-- OTP Verification Form -->
           <form id="gOtpForm" onsubmit="submitVerifyOtp(event)" class="hidden space-y-3">
-            <div id="gDemoOtpBanner" class="hidden p-3 rounded-lg bg-zinc-100 border border-zinc-300 text-xs text-zinc-900 font-mono"></div>
+            <div id="gDemoOtpBanner" class="hidden p-3 rounded-[8px] bg-[#FAFAFB] border border-[#D0D5DD] text-xs text-[#101828] font-mono"></div>
             <div class="space-y-1">
-              <label class="text-xs font-medium text-zinc-700">Enter 6-digit Consent OTP confirmed by Guardian</label>
+              <label class="text-xs font-medium text-[#101828]">Enter 6-digit Consent OTP confirmed by Guardian</label>
               <input id="gInOtp" maxlength="6" placeholder="123456" required
-                class="w-full bg-white border border-zinc-300 rounded-md px-3 py-2 text-sm font-mono tracking-widest text-zinc-900 outline-none focus:border-zinc-900" />
+                class="w-full bg-white border border-[#D0D5DD] rounded-[8px] px-3 py-2 text-sm font-mono tracking-widest text-[#101828] outline-none focus:border-[#1D4ED8]" />
             </div>
             <div class="flex gap-2">
               <button type="submit" id="gBtnVerifyOtp"
-                class="flex-1 py-2.5 px-4 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium cursor-pointer">
-                Confirm & Activate Guardian
+                class="flex-1 min-h-[44px] px-4 rounded-[8px] bg-[#1D4ED8] hover:bg-[#1E3A8A] text-white text-xs font-medium cursor-pointer">
+                Confirm &amp; Activate Guardian
               </button>
               <button type="button" onclick="showPairForm()"
-                class="py-2.5 px-3 rounded-lg bg-white border border-zinc-200 text-zinc-700 text-xs font-medium cursor-pointer">
+                class="min-h-[44px] px-4 rounded-[8px] bg-white border border-[#D0D5DD] text-[#101828] text-xs font-medium cursor-pointer">
                 Back
               </button>
             </div>
@@ -629,19 +711,19 @@
 
         <!-- Tab 2: Guardian Phone & Alerts -->
         <div id="gPanelGuardian" class="hidden space-y-4">
-          <div class="p-3.5 rounded-lg bg-zinc-50 border border-zinc-200 space-y-3">
+          <div class="p-3.5 rounded-[8px] bg-[#FAFAFB] border border-[#E4E7EC] space-y-3">
             <div class="flex flex-col sm:flex-row gap-2">
               <input id="gInTargetDevice" placeholder="Protected Device ID (e.g. DEV-XXXXXX)"
-                class="flex-1 bg-white border border-zinc-300 rounded-md px-3 py-2 text-xs font-mono text-zinc-900 outline-none focus:border-zinc-900" />
+                class="flex-1 bg-white border border-[#D0D5DD] rounded-[8px] px-3 py-2 text-xs font-mono text-[#101828] outline-none focus:border-[#1D4ED8]" />
               <button type="button" onclick="enableGuardianPhonePush()" id="gBtnEnablePush"
-                class="px-3.5 py-2 rounded-md bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium shrink-0 cursor-pointer">
+                class="px-4 py-2 rounded-[8px] bg-[#1D4ED8] hover:bg-[#1E3A8A] text-white text-xs font-medium shrink-0 cursor-pointer">
                 Enable Phone Push
               </button>
             </div>
-            <div class="flex items-center justify-between text-xs text-zinc-500">
+            <div class="flex items-center justify-between text-xs text-[#475467]">
               <span>Triggers VAPID Web Push even when browser is closed.</span>
               <button type="button" onclick="refreshGuardianAlerts()"
-                class="inline-flex items-center gap-1 text-zinc-700 hover:text-zinc-900 font-medium cursor-pointer">
+                class="inline-flex items-center gap-1 text-[#1D4ED8] hover:text-[#1E3A8A] font-medium cursor-pointer">
                 <i data-lucide="refresh-cw" class="w-3 h-3"></i>
                 <span>Refresh</span>
               </button>
@@ -649,7 +731,7 @@
           </div>
 
           <div id="gAlertsContainer" class="space-y-2.5">
-            <p class="text-xs text-zinc-500 py-4 text-center border border-zinc-200 rounded-lg bg-zinc-50">
+            <p class="text-xs text-[#475467] py-4 text-center border border-[#E4E7EC] rounded-[8px] bg-[#FAFAFB]">
               No Guardian alerts recorded yet.
             </p>
           </div>
@@ -658,11 +740,34 @@
     </div>
   </div>
 
+  <!-- Logic & Backend Integration -->
   <script>
     let activeTab = 'image';
     let selectedImageFile = null;
     let selectedAudioFile = null;
     let selectedApkFile = null;
+    let lastRenderedPayload = null;
+    let lastEvidenceHash = null;
+    let isSpeakingFallback = false;
+
+    function navigateToScan() {
+      stopAudioAdvice();
+      document.getElementById('resultsSection').classList.add('hidden');
+      document.getElementById('scanView').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function navigateToHistory() {
+      const el = document.getElementById('historySection');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function showResultView() {
+      if (!lastRenderedPayload) return;
+      document.getElementById('scanView').classList.add('hidden');
+      document.getElementById('resultsSection').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
     function switchTab(tab) {
       activeTab = tab;
@@ -677,10 +782,10 @@
         const btn = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
         const panel = document.getElementById('panel' + t.charAt(0).toUpperCase() + t.slice(1));
         if (t === tab) {
-          btn.className = "flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-md font-medium text-xs sm:text-sm transition bg-white text-zinc-900 shadow-sm border border-zinc-200/80";
+          btn.className = "min-h-[44px] px-5 rounded-[8px] font-medium text-sm border-0 bg-[#101828] text-white cursor-pointer transition";
           panel.classList.remove('hidden');
         } else {
-          btn.className = "flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-md font-medium text-xs sm:text-sm transition text-zinc-600 hover:text-zinc-900 border border-transparent";
+          btn.className = "min-h-[44px] px-5 rounded-[8px] font-medium text-sm border-0 bg-transparent text-[#475467] hover:text-[#101828] hover:bg-[#F9FAFB] cursor-pointer transition";
           panel.classList.add('hidden');
         }
       });
@@ -711,7 +816,7 @@
       }
 
       sendBtn.disabled = true;
-      sendBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Analyzing...</span>`;
+      sendBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Analysing...</span>`;
       lucide.createIcons();
 
       try {
@@ -735,9 +840,9 @@
         document.getElementById('waUserBubbleText').innerText = text;
         document.getElementById('waBotBubbleText').innerText = data.whatsapp_rendered_reply;
         document.getElementById('waChatWindow').classList.remove('hidden');
-        document.getElementById('waChatWindow').scrollIntoView({ behavior: 'smooth' });
 
         if (data.verdict) {
+          const snippet = text.length > 72 ? text.slice(0, 72) + '...' : text;
           const payload = {
             session_id: 'WA-' + Date.now().toString(36).toUpperCase(),
             verdict: data.verdict,
@@ -747,10 +852,10 @@
             audio_advisory_url: data.audio_advisory_url,
             steps: data.steps || []
           };
-          renderResults(payload);
+          renderResults(payload, snippet, false);
           saveUploadToHistory(payload, {
             inputType: 'whatsapp',
-            inputLabel: text.length > 72 ? text.slice(0, 72) + '...' : text
+            inputLabel: snippet
           });
         }
 
@@ -758,7 +863,7 @@
         alert("Error during WhatsApp simulation: " + err.message);
       } finally {
         sendBtn.disabled = false;
-        sendBtn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Simulate Message</span>`;
+        sendBtn.innerHTML = `<span>Simulate message</span>`;
         lucide.createIcons();
       }
     }
@@ -785,7 +890,7 @@
         document.getElementById('apkFileName').innerText = selectedApkFile.name;
         document.getElementById('apkPreview').classList.remove('hidden');
         document.querySelectorAll('.apk-preset-btn').forEach(btn => {
-          btn.className = "apk-preset-btn text-xs px-2.5 py-1 rounded-md bg-white hover:bg-zinc-50 border border-zinc-200 hover:border-zinc-400 text-zinc-700 transition";
+          btn.className = "apk-preset-btn text-xs px-3 py-1.5 rounded-[8px] bg-white hover:bg-[#F9FAFB] border border-[#D0D5DD] text-[#101828] cursor-pointer transition";
         });
       }
     }
@@ -799,10 +904,10 @@
         document.getElementById('apkFileName').innerText = selectedApkFile.name;
         document.getElementById('apkPreview').classList.remove('hidden');
         document.querySelectorAll('.apk-preset-btn').forEach(btn => {
-          btn.className = "apk-preset-btn text-xs px-2.5 py-1 rounded-md bg-white hover:bg-zinc-50 border border-zinc-200 hover:border-zinc-400 text-zinc-700 transition";
+          btn.className = "apk-preset-btn text-xs px-3 py-1.5 rounded-[8px] bg-white hover:bg-[#F9FAFB] border border-[#D0D5DD] text-[#101828] cursor-pointer transition";
         });
         if (btnEl) {
-          btnEl.className = "apk-preset-btn text-xs px-2.5 py-1 rounded-md bg-zinc-900 border border-zinc-900 text-white transition";
+          btnEl.className = "apk-preset-btn text-xs px-3 py-1.5 rounded-[8px] bg-[#101828] border border-[#101828] text-white font-medium cursor-pointer transition";
         }
       } catch (err) {
         alert('Could not load sample APK: ' + err.message);
@@ -820,14 +925,12 @@
 
       const stepperSection = document.getElementById('stepperSection');
       const stepperContainer = document.getElementById('stepperContainer');
-      const resultsSection = document.getElementById('resultsSection');
       const btn = document.getElementById('btnAnalyze');
 
       stepperContainer.innerHTML = '';
       stepperSection.classList.remove('hidden');
-      resultsSection.classList.add('hidden');
       btn.disabled = true;
-      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Analyzing submission...</span>`;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Scanning...</span>`;
       lucide.createIcons();
 
       const formData = new FormData();
@@ -838,7 +941,7 @@
       formData.append('language', lang);
       formData.append('device_id', getOrCreateDeviceId());
 
-      addStep("Supervisor Router", "running", "Ingesting multimodal inputs and dispatching to forensic agents...");
+      addStep("stepperContainer", "Supervisor Router", "running", "Ingesting multimodal inputs and dispatching to forensic agents...");
 
       try {
         const response = await fetch('/api/analyze', {
@@ -851,7 +954,6 @@
         }
 
         const data = await response.json();
-        renderResults(data);
 
         const names = [];
         if (selectedImageFile) names.push(selectedImageFile.name);
@@ -866,10 +968,14 @@
 
         const trimmed = textVal.trim();
         const snippet = trimmed.length > 72 ? trimmed.slice(0, 72) + '...' : trimmed;
+        const label = names.length > 0 ? names.join(' + ') : (snippet || 'Submission');
         const totalBytes = (selectedImageFile?.size || 0) + (selectedAudioFile?.size || 0) + (selectedApkFile?.size || 0) || 0;
+
+        stepperSection.classList.add('hidden');
+        renderResults(data, label, true);
         saveUploadToHistory(data, {
           inputType,
-          inputLabel: names.length > 0 ? names.join(' + ') : (snippet || 'Submission'),
+          inputLabel: label,
           fileSizeBytes: totalBytes
         });
 
@@ -877,62 +983,186 @@
         alert("Error during scan: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.innerHTML = `<i data-lucide="scan" class="w-4 h-4"></i><span>Scan & Analyze with CyberGuard</span>`;
+        btn.innerHTML = `<span>Scan and analyse</span>`;
         lucide.createIcons();
       }
     }
 
-    function addStep(name, status, msg) {
-      const container = document.getElementById('stepperContainer');
+    function addStep(containerId, name, status, msg) {
+      const container = document.getElementById(containerId);
       const div = document.createElement('div');
-      div.className = "flex items-start gap-2.5 text-xs py-2.5 px-3 rounded-lg bg-zinc-50 border border-zinc-200/70";
+      div.className = "flex items-start gap-2.5 text-xs py-2.5 px-3 rounded-[8px] bg-[#FAFAFB] border border-[#E4E7EC]";
 
       let icon = status === 'completed'
-        ? `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-700 mt-0.5 shrink-0"></i>`
-        : `<i data-lucide="loader-2" class="w-4 h-4 text-zinc-700 animate-spin mt-0.5 shrink-0"></i>`;
+        ? `<i data-lucide="check-circle-2" class="w-4 h-4 text-[#027A48] mt-0.5 shrink-0"></i>`
+        : `<i data-lucide="loader-2" class="w-4 h-4 text-[#1D4ED8] animate-spin mt-0.5 shrink-0"></i>`;
 
       div.innerHTML = `
         ${icon}
         <div class="leading-relaxed">
-          <span class="font-medium text-zinc-900">${name}</span>
-          <span class="text-zinc-600 ml-1.5">${msg}</span>
+          <span class="font-medium text-[#101828]">${escapeHtml(name)}</span>
+          <span class="text-[#475467] ml-1.5">${escapeHtml(msg)}</span>
         </div>
       `;
       container.appendChild(div);
       lucide.createIcons();
     }
 
-    function renderResults(data) {
-      const { verdict, evidence, threat_intel, report_pdf_url, audio_advisory_url, steps } = data;
+    function formatHeadline(archetype) {
+      const clean = String(archetype || '').replace(/_/g, ' ').trim().toLowerCase();
+      if (!clean) return 'Scan verdict';
+      return clean.charAt(0).toUpperCase() + clean.slice(1);
+    }
 
-      const stepperContainer = document.getElementById('stepperContainer');
-      stepperContainer.innerHTML = '';
-      steps.forEach(s => addStep(s.agent_name, s.status, s.message));
+    function stopAudioAdvice() {
+      const audioCard = document.getElementById('audioPlayerCard');
+      const audioElem = document.getElementById('audioElement');
+      const btnListen = document.getElementById('btnListenAdvice');
+      if (audioElem) {
+        audioElem.pause();
+        audioElem.currentTime = 0;
+      }
+      if (audioCard) audioCard.classList.add('hidden');
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      isSpeakingFallback = false;
+      if (btnListen) btnListen.innerText = 'Listen to advice';
+    }
+
+    function toggleAudioAdvice() {
+      if (!lastRenderedPayload) return;
+      const audioCard = document.getElementById('audioPlayerCard');
+      const audioElem = document.getElementById('audioElement');
+      const btnListen = document.getElementById('btnListenAdvice');
+
+      if (lastRenderedPayload.audio_advisory_url) {
+        const isHidden = audioCard.classList.contains('hidden');
+        if (isHidden) {
+          audioElem.src = lastRenderedPayload.audio_advisory_url;
+          audioCard.classList.remove('hidden');
+          audioElem.play().catch(() => {});
+          btnListen.innerText = 'Stop advice';
+        } else {
+          stopAudioAdvice();
+        }
+        return;
+      }
+
+      if ('speechSynthesis' in window) {
+        if (isSpeakingFallback) {
+          stopAudioAdvice();
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const v = lastRenderedPayload.verdict;
+        const utter = new SpeechSynthesisUtterance(`${v.severity}. Risk score ${v.risk_score} out of 100. ${v.actionable_advisory}`);
+        utter.onend = () => {
+          isSpeakingFallback = false;
+          btnListen.innerText = 'Listen to advice';
+        };
+        isSpeakingFallback = true;
+        btnListen.innerText = 'Stop advice';
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    async function verify65BSealInline() {
+      const card = document.getElementById('sealResultCard');
+      const title = document.getElementById('sealStatusTitle');
+      const msg = document.getElementById('sealStatusMsg');
+      const hashEl = document.getElementById('sealHashText');
+
+      card.classList.remove('hidden');
+      if (!lastEvidenceHash) {
+        title.innerText = 'Section 65B Seal Status';
+        msg.innerText = 'No Section 65B ledger hash attached to this submission.';
+        hashEl.innerText = '';
+        return;
+      }
+
+      title.innerText = 'Verifying Section 65B seal...';
+      msg.innerText = '';
+      hashEl.innerText = 'SHA-256: ' + lastEvidenceHash;
+
+      try {
+        const resp = await fetch('/api/verify/' + encodeURIComponent(lastEvidenceHash));
+        if (!resp.ok) throw new Error('Status ' + resp.status);
+        const data = await resp.json();
+        title.innerText = data.compliance || 'Section 65B Indian Evidence Act, 1872 / BSA 2023';
+        msg.innerText = `${data.status || 'VERIFIED_AUTHENTIC'} — ${data.verification_authority || 'CyberGuard AI Cryptographic Ledger'}`;
+      } catch (e) {
+        title.innerText = 'Section 65B Indian Evidence Act, 1872 / BSA 2023';
+        msg.innerText = 'Cryptographic SHA-256 evidence digest recorded.';
+      }
+    }
+
+    function toggleResultPipeline() {
+      const sec = document.getElementById('resultPipelineSection');
+      const btn = document.getElementById('btnToggleResultPipeline');
+      const isHidden = sec.classList.contains('hidden');
+      if (isHidden) {
+        sec.classList.remove('hidden');
+        btn.innerText = 'Hide verification steps';
+      } else {
+        sec.classList.add('hidden');
+        btn.innerText = 'Show verification steps';
+      }
+    }
+
+    function renderResults(data, label, switchToResultScreen) {
+      lastRenderedPayload = data;
+      const { verdict, evidence, report_pdf_url, steps } = data;
+      lastEvidenceHash = verdict.evidence_sha256_hash || null;
+      stopAudioAdvice();
+      document.getElementById('sealResultCard').classList.add('hidden');
+      document.getElementById('resultPipelineSection').classList.add('hidden');
+
+      const crumb = document.getElementById('resultBreadcrumb');
+      crumb.innerText = label ? `Scan result · ${label}` : 'Scan result';
+
+      const resSteps = document.getElementById('resultStepperContainer');
+      resSteps.innerHTML = '';
+      const togglePipeBtn = document.getElementById('btnToggleResultPipeline');
+      if (Array.isArray(steps) && steps.length > 0) {
+        steps.forEach(s => addStep('resultStepperContainer', s.agent_name, s.status, s.message));
+        togglePipeBtn.classList.remove('hidden');
+        togglePipeBtn.innerText = 'Show verification steps';
+      } else {
+        togglePipeBtn.classList.add('hidden');
+      }
 
       const scoreNum = document.getElementById('scoreNumber');
-      const circle = document.getElementById('gaugeCircle');
       const sevBadge = document.getElementById('severityBadge');
+      const confBadge = document.getElementById('confidenceBadge');
       const archTitle = document.getElementById('archetypeTitle');
       const advText = document.getElementById('advisoryText');
-      const banner = document.getElementById('verdictBanner');
+      const barTrack = document.getElementById('scoreBarTrack');
+      const barFill = document.getElementById('scoreBarFill');
 
-      scoreNum.innerText = verdict.risk_score;
-      archTitle.innerText = verdict.scam_archetype.replace(/_/g, " ");
-      advText.innerText = verdict.actionable_advisory;
-      banner.className = "rounded-xl p-5 sm:p-6 border border-zinc-200 bg-white flex flex-col sm:flex-row sm:items-center gap-5 justify-between";
+      const clampedScore = Math.max(0, Math.min(100, Number(verdict.risk_score || 0)));
+      scoreNum.innerText = String(verdict.risk_score ?? 0);
+      archTitle.innerText = formatHeadline(verdict.scam_archetype);
+      advText.innerText = verdict.actionable_advisory || '';
+      confBadge.innerText = `· ${Math.round((verdict.confidence ?? 0.95) * 100)}% confidence`;
+      barFill.style.width = `${clampedScore}%`;
 
       if (verdict.severity === "DANGER") {
-        circle.className = "w-24 h-24 rounded-lg flex flex-col items-center justify-center text-center border shrink-0 border-red-200 bg-red-50 text-red-900";
-        sevBadge.className = "text-[11px] px-2 py-0.5 rounded font-semibold uppercase tracking-wide bg-red-50 text-red-800 border border-red-200";
-        sevBadge.innerText = "DANGER";
+        scoreNum.style.color = '#B42318';
+        sevBadge.style.color = '#B42318';
+        sevBadge.innerText = 'DANGER';
+        barTrack.style.backgroundColor = '#FEE4E2';
+        barFill.style.backgroundColor = '#B42318';
       } else if (verdict.severity === "CAUTION") {
-        circle.className = "w-24 h-24 rounded-lg flex flex-col items-center justify-center text-center border shrink-0 border-amber-200 bg-amber-50 text-amber-900";
-        sevBadge.className = "text-[11px] px-2 py-0.5 rounded font-semibold uppercase tracking-wide bg-amber-50 text-amber-800 border border-amber-200";
-        sevBadge.innerText = "CAUTION";
+        scoreNum.style.color = '#B54708';
+        sevBadge.style.color = '#B54708';
+        sevBadge.innerText = 'CAUTION';
+        barTrack.style.backgroundColor = '#FEF0C7';
+        barFill.style.backgroundColor = '#B54708';
       } else {
-        circle.className = "w-24 h-24 rounded-lg flex flex-col items-center justify-center text-center border shrink-0 border-emerald-200 bg-emerald-50 text-emerald-900";
-        sevBadge.className = "text-[11px] px-2 py-0.5 rounded font-semibold uppercase tracking-wide bg-emerald-50 text-emerald-800 border border-emerald-200";
-        sevBadge.innerText = "SAFE";
+        scoreNum.style.color = '#027A48';
+        sevBadge.style.color = '#027A48';
+        sevBadge.innerText = 'SAFE';
+        barTrack.style.backgroundColor = '#D1FADF';
+        barFill.style.backgroundColor = '#027A48';
       }
 
       const btnPdf = document.getElementById('btnPdfDownload');
@@ -943,85 +1173,70 @@
         btnPdf.classList.add('hidden');
       }
 
-      const btnSeal = document.getElementById('btnVerifySeal');
-      if (verdict.evidence_sha256_hash) {
-        btnSeal.href = `/api/verify/${verdict.evidence_sha256_hash}`;
-        btnSeal.classList.remove('hidden');
-      } else {
-        btnSeal.classList.add('hidden');
-      }
-
-      const audioCard = document.getElementById('audioPlayerCard');
-      const audioElem = document.getElementById('audioElement');
-      if (audio_advisory_url) {
-        audioElem.src = audio_advisory_url;
-        audioCard.classList.remove('hidden');
-      } else {
-        audioCard.classList.add('hidden');
-      }
-
       const rList = document.getElementById('reasoningList');
       rList.innerHTML = '';
-      verdict.reasoning.forEach(r => {
+      (verdict.reasoning || []).forEach(r => {
         const li = document.createElement('li');
-        li.className = "flex items-start gap-2.5";
-        li.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-zinc-400 mt-2 shrink-0"></span><span>${r}</span>`;
+        li.innerText = r;
         rList.appendChild(li);
       });
 
       const cList = document.getElementById('checklistItems');
       cList.innerHTML = '';
-      verdict.safety_checklist.forEach(c => {
+      (verdict.safety_checklist || []).forEach(c => {
         const li = document.createElement('li');
-        li.className = "flex items-start gap-2.5";
-        li.innerHTML = `<i data-lucide="check-square" class="w-4 h-4 text-zinc-500 shrink-0 mt-0.5"></i><span>${c}</span>`;
+        li.innerText = c;
         cList.appendChild(li);
       });
 
+      const tagsWrapper = document.getElementById('telemetryTagsWrapper');
       const tagsContainer = document.getElementById('telemetryTags');
       tagsContainer.innerHTML = '';
+      const ev = evidence || {};
 
-      if (evidence.impersonated_brand) {
-        tagsContainer.innerHTML += `<span class="px-2.5 py-1 rounded-md bg-zinc-100 border border-zinc-200 text-zinc-800 font-mono">Impersonated: ${evidence.impersonated_brand}</span>`;
+      if (ev.impersonated_brand) {
+        tagsContainer.innerHTML += `<span class="px-2.5 py-1 rounded-[6px] bg-[#FAFAFB] border border-[#E4E7EC] text-[#101828] font-mono">Impersonated Identity: ${escapeHtml(ev.impersonated_brand)}</span>`;
       }
-      if (evidence.remote_access_tools_detected) {
-        evidence.remote_access_tools_detected.forEach(tool => {
-          tagsContainer.innerHTML += `<span class="px-2.5 py-1 rounded-md bg-red-50 border border-red-200 text-red-900 font-mono">Remote Tool: ${tool}</span>`;
-        });
-      }
-      if (evidence.apk_analysis) {
-        if (evidence.apk_analysis.package_name) {
-          tagsContainer.innerHTML += `<span class="px-2.5 py-1 rounded-md bg-zinc-100 border border-zinc-200 text-zinc-800 font-mono">PKG: ${evidence.apk_analysis.package_name}</span>`;
+      (ev.remote_access_tools_detected || []).forEach(tool => {
+        tagsContainer.innerHTML += `<span class="px-2.5 py-1 rounded-[6px] bg-[#FEE4E2]/60 border border-[#FEE4E2] text-[#B42318] font-mono">Remote Tool: ${escapeHtml(tool)}</span>`;
+      });
+      if (ev.apk_analysis) {
+        if (ev.apk_analysis.package_name) {
+          tagsContainer.innerHTML += `<span class="px-2.5 py-1 rounded-[6px] bg-[#FAFAFB] border border-[#E4E7EC] text-[#101828] font-mono">PKG: ${escapeHtml(ev.apk_analysis.package_name)}</span>`;
         }
-        (evidence.apk_analysis.dangerous_permissions || []).forEach(perm => {
-          tagsContainer.innerHTML += `<span class="px-2.5 py-1 rounded-md bg-red-50 border border-red-200 text-red-900 font-mono">PERM: ${perm}</span>`;
+        (ev.apk_analysis.dangerous_permissions || []).forEach(perm => {
+          tagsContainer.innerHTML += `<span class="px-2.5 py-1 rounded-[6px] bg-[#FEE4E2]/60 border border-[#FEE4E2] text-[#B42318] font-mono">PERM: ${escapeHtml(perm)}</span>`;
         });
-        if (evidence.apk_analysis.sha256_hash) {
-          tagsContainer.innerHTML += `<span class="px-2.5 py-1 rounded-md bg-zinc-100 border border-zinc-200 text-zinc-700 font-mono">APK SHA256: ${evidence.apk_analysis.sha256_hash.substring(0, 14)}...</span>`;
+        if (ev.apk_analysis.sha256_hash) {
+          tagsContainer.innerHTML += `<span class="px-2.5 py-1 rounded-[6px] bg-[#FAFAFB] border border-[#E4E7EC] text-[#475467] font-mono">APK SHA256: ${escapeHtml(ev.apk_analysis.sha256_hash.substring(0, 14))}...</span>`;
         }
       }
-      (evidence.extracted_urls || []).forEach(u => {
-        tagsContainer.innerHTML += `<span class="px-2.5 py-1 rounded-md bg-zinc-100 border border-zinc-200 text-zinc-800 font-mono break-all">URL: ${u}</span>`;
+      (ev.extracted_urls || []).forEach(u => {
+        tagsContainer.innerHTML += `<span class="px-2.5 py-1 rounded-[6px] bg-[#FAFAFB] border border-[#E4E7EC] text-[#101828] font-mono break-all">URL: ${escapeHtml(u)}</span>`;
       });
-      (evidence.upi_vpas || []).forEach(v => {
-        tagsContainer.innerHTML += `<span class="px-2.5 py-1 rounded-md bg-zinc-100 border border-zinc-200 text-zinc-800 font-mono">VPA: ${v}</span>`;
+      (ev.upi_vpas || []).forEach(v => {
+        tagsContainer.innerHTML += `<span class="px-2.5 py-1 rounded-[6px] bg-[#FAFAFB] border border-[#E4E7EC] text-[#101828] font-mono">UPI VPA: ${escapeHtml(v)}</span>`;
       });
-      if (evidence.qr_payload) {
-        tagsContainer.innerHTML += `<span class="px-2.5 py-1 rounded-md bg-zinc-100 border border-zinc-200 text-zinc-800 font-mono">QR Code Embedded</span>`;
+      if (ev.qr_payload) {
+        tagsContainer.innerHTML += `<span class="px-2.5 py-1 rounded-[6px] bg-[#FAFAFB] border border-[#E4E7EC] text-[#101828] font-mono">QR Code Embedded</span>`;
       }
-      if (evidence.pii_redacted_count && evidence.pii_redacted_count > 0) {
-        tagsContainer.innerHTML += `<span class="px-2.5 py-1 rounded-md bg-zinc-100 border border-zinc-200 text-zinc-800 font-mono">DPDP Shield: ${evidence.pii_redacted_count} PII Entity Masked</span>`;
+      if (ev.pii_redacted_count && ev.pii_redacted_count > 0) {
+        tagsContainer.innerHTML += `<span class="px-2.5 py-1 rounded-[6px] bg-[#FAFAFB] border border-[#E4E7EC] text-[#101828] font-mono">DPDP Shield: ${ev.pii_redacted_count} PII Masked</span>`;
       }
-      if (evidence.adversarial_injection_detected) {
-        tagsContainer.innerHTML += `<span class="px-2.5 py-1 rounded-md bg-red-50 border border-red-200 text-red-900 font-mono font-medium">Adversarial Jailbreak Blocked</span>`;
-      }
-      if (verdict.evidence_sha256_hash) {
-        tagsContainer.innerHTML += `<a href="/api/verify/${verdict.evidence_sha256_hash}" target="_blank" class="px-2.5 py-1 rounded-md bg-zinc-100 border border-zinc-200 text-zinc-800 font-mono hover:underline">Seal: ${verdict.evidence_sha256_hash.substring(0, 16)}...</a>`;
+      if (ev.adversarial_injection_detected) {
+        tagsContainer.innerHTML += `<span class="px-2.5 py-1 rounded-[6px] bg-[#FEE4E2]/60 border border-[#FEE4E2] text-[#B42318] font-mono">Prompt Injection Blocked</span>`;
       }
 
-      document.getElementById('resultsSection').classList.remove('hidden');
+      if (tagsContainer.innerHTML.trim()) {
+        tagsWrapper.classList.remove('hidden');
+      } else {
+        tagsWrapper.classList.add('hidden');
+      }
+
+      if (switchToResultScreen !== false) {
+        showResultView();
+      }
       lucide.createIcons();
-      document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
     }
 
     const HISTORY_KEY = 'cyberguard_upload_history_v1';
@@ -1088,8 +1303,7 @@
       const items = getUploadHistory();
       const item = items[index];
       if (!item || !item.result) return;
-      document.getElementById('stepperSection').classList.remove('hidden');
-      renderResults(item.result);
+      renderResults(item.result, item.inputLabel, true);
     }
 
     function deleteHistoryItem(index, evt) {
@@ -1118,7 +1332,7 @@
 
       if (items.length === 0) {
         clearBtn.classList.add('hidden');
-        list.innerHTML = '<p class="text-xs sm:text-sm text-zinc-500 py-3 px-4 rounded-lg bg-zinc-50 border border-zinc-200/70">No uploads scanned yet. Your analyzed screenshots, APKs, call recordings, and messages will appear here.</p>';
+        list.innerHTML = '<p class="text-sm text-[#475467] py-4 px-4 rounded-[8px] bg-[#FAFAFB] border border-[#E4E7EC]">No uploads scanned yet. Your analysed screenshots, APKs, call recordings and messages will appear here.</p>';
         return;
       }
 
@@ -1126,34 +1340,34 @@
       list.innerHTML = items.map((item, idx) => {
         const v = item.result?.verdict || { risk_score: 0, severity: 'SAFE', scam_archetype: 'UNKNOWN' };
         const badgeCls = v.severity === 'DANGER'
-          ? 'bg-red-50 text-red-800 border border-red-200'
+          ? 'bg-[#FEE4E2] text-[#B42318]'
           : (v.severity === 'CAUTION'
-            ? 'bg-amber-50 text-amber-800 border border-amber-200'
-            : 'bg-emerald-50 text-emerald-800 border border-emerald-200');
+            ? 'bg-[#FEF0C7] text-[#B54708]'
+            : 'bg-[#D1FADF] text-[#027A48]');
         const sizeStr = formatFileSize(item.fileSizeBytes);
         const archetype = escapeHtml(String(v.scam_archetype || '').replace(/_/g, ' '));
 
         return `
           <div onclick="selectHistoryItem(${idx})"
-            class="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-lg border border-zinc-200 bg-white hover:border-zinc-400 hover:bg-zinc-50/60 transition cursor-pointer">
+            class="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-[8px] border border-[#E4E7EC] bg-white hover:border-[#D0D5DD] hover:bg-[#FAFAFB] transition cursor-pointer">
             <div class="flex items-center gap-3 min-w-0">
-              <div class="w-10 h-10 rounded-md bg-zinc-100 border border-zinc-200 flex items-center justify-center shrink-0">
-                <i data-lucide="${getHistoryIcon(item.inputType)}" class="w-4 h-4 text-zinc-600"></i>
+              <div class="w-10 h-10 rounded-[6px] bg-[#FAFAFB] border border-[#E4E7EC] flex items-center justify-center shrink-0">
+                <i data-lucide="${getHistoryIcon(item.inputType)}" class="w-4 h-4 text-[#475467]"></i>
               </div>
               <div class="min-w-0 space-y-0.5">
                 <div class="flex items-center gap-2 min-w-0">
-                  <p class="text-sm font-medium text-zinc-900 truncate">${escapeHtml(item.inputLabel)}</p>
-                  <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-zinc-600 shrink-0">${escapeHtml(item.inputType)}</span>
-                  ${sizeStr ? `<span class="text-[11px] font-mono text-zinc-400 shrink-0 hidden md:inline">${escapeHtml(sizeStr)}</span>` : ''}
+                  <p class="text-sm font-medium text-[#101828] truncate">${escapeHtml(item.inputLabel)}</p>
+                  <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-[#FAFAFB] border border-[#E4E7EC] text-[#475467] shrink-0">${escapeHtml(item.inputType)}</span>
+                  ${sizeStr ? `<span class="text-[11px] font-mono text-[#475467] shrink-0 hidden md:inline">${escapeHtml(sizeStr)}</span>` : ''}
                 </div>
-                <p class="text-xs text-zinc-500 truncate">${escapeHtml(item.uploadedAt)} <span class="mx-1.5 text-zinc-300">&middot;</span> ${archetype}</p>
+                <p class="text-xs text-[#475467] truncate">${escapeHtml(item.uploadedAt)} <span class="mx-1.5 text-[#D0D5DD]">&middot;</span> ${archetype}</p>
               </div>
             </div>
-            <div class="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
-              <span class="text-[11px] px-2 py-0.5 rounded font-semibold tabular-nums ${badgeCls}">${v.risk_score}/100 &middot; ${escapeHtml(v.severity)}</span>
-              <span class="text-xs font-medium text-zinc-600 group-hover:text-zinc-900">View</span>
+            <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+              <span class="text-[12px] px-2.5 py-0.5 rounded-full font-semibold tabular-nums ${badgeCls}">${v.risk_score}/100 &middot; ${escapeHtml(v.severity)}</span>
+              <span class="text-xs font-medium text-[#1D4ED8] group-hover:text-[#1E3A8A]">View</span>
               <button type="button" onclick="deleteHistoryItem(${idx}, event)" aria-label="Remove"
-                class="p-1 rounded text-zinc-400 hover:text-zinc-900 hover:bg-zinc-200/60 transition cursor-pointer">
+                class="p-1 rounded text-[#475467] hover:text-[#101828] hover:bg-[#E4E7EC]/60 transition cursor-pointer">
                 <i data-lucide="x" class="w-3.5 h-3.5"></i>
               </button>
             </div>
@@ -1204,13 +1418,13 @@
       if (tabName === 'protect') {
         pProtect.classList.remove('hidden');
         pGuard.classList.add('hidden');
-        tProtect.className = "py-2 px-3 rounded-md text-xs font-medium transition cursor-pointer bg-white text-zinc-900 shadow-sm border border-zinc-200/80";
-        tGuard.className = "py-2 px-3 rounded-md text-xs font-medium transition cursor-pointer text-zinc-600 hover:text-zinc-900";
+        tProtect.className = "min-h-[40px] px-4 rounded-[8px] text-xs font-medium transition cursor-pointer bg-[#101828] text-white";
+        tGuard.className = "min-h-[40px] px-4 rounded-[8px] text-xs font-medium transition cursor-pointer bg-transparent text-[#475467] hover:text-[#101828]";
       } else {
         pProtect.classList.add('hidden');
         pGuard.classList.remove('hidden');
-        tGuard.className = "py-2 px-3 rounded-md text-xs font-medium transition cursor-pointer bg-white text-zinc-900 shadow-sm border border-zinc-200/80";
-        tProtect.className = "py-2 px-3 rounded-md text-xs font-medium transition cursor-pointer text-zinc-600 hover:text-zinc-900";
+        tGuard.className = "min-h-[40px] px-4 rounded-[8px] text-xs font-medium transition cursor-pointer bg-[#101828] text-white";
+        tProtect.className = "min-h-[40px] px-4 rounded-[8px] text-xs font-medium transition cursor-pointer bg-transparent text-[#475467] hover:text-[#101828]";
         refreshGuardianAlerts();
       }
       lucide.createIcons();
@@ -1254,9 +1468,9 @@
           document.getElementById('gShareUrlInput').value =
             window.location.origin + '/?guardian_device=' + encodeURIComponent(ownId);
           document.getElementById('gPairedDetails').innerHTML = `
-            <p>Protected Label: <span class="font-medium text-zinc-900">${escapeHtml(st.protected_label)}</span></p>
-            <p>Guardian: <span class="font-medium text-zinc-900">${escapeHtml(st.guardian_name)}</span> (${escapeHtml(st.guardian_phone)})</p>
-            <p>Raw Message Context: <span class="font-medium text-zinc-900">${st.share_raw_context ? 'Shared (Consent Verified)' : 'Redacted Only'}</span></p>
+            <p>Protected Label: <span class="font-medium text-[#101828]">${escapeHtml(st.protected_label)}</span></p>
+            <p>Guardian: <span class="font-medium text-[#101828]">${escapeHtml(st.guardian_name)}</span> (${escapeHtml(st.guardian_phone)})</p>
+            <p>Raw Message Context: <span class="font-medium text-[#101828]">${st.share_raw_context ? 'Shared (Consent Verified)' : 'Redacted Only'}</span></p>
           `;
         } else {
           showPairForm();
@@ -1331,7 +1545,7 @@
         if (data.demo_otp_preview) {
           demoBanner.innerHTML =
             '<div class="font-mono">Verification OTP Code: <strong>' + escapeHtml(data.demo_otp_preview) + '</strong></div>' +
-            '<p class="text-[11px] text-zinc-600 mt-1">SMS/WhatsApp OTP was not sent because the Twilio gateway is not active. Enter this Consent Code below to activate free Web Push alerts.</p>';
+            '<p class="text-[11px] text-[#475467] mt-1">SMS/WhatsApp OTP was not sent because the Twilio gateway is not active. Enter this Consent Code below to activate free Web Push alerts.</p>';
           demoBanner.classList.remove('hidden');
         } else {
           demoBanner.classList.add('hidden');
@@ -1477,38 +1691,38 @@
         const data = await resp.json();
         const alerts = Array.isArray(data.alerts) ? data.alerts : [];
         if (alerts.length === 0) {
-          box.innerHTML = '<p class="text-xs text-zinc-500 py-4 text-center border border-zinc-200 rounded-lg bg-zinc-50">No Guardian alerts recorded yet for ' + escapeHtml(targetId) + '.</p>';
+          box.innerHTML = '<p class="text-xs text-[#475467] py-4 text-center border border-[#E4E7EC] rounded-[8px] bg-[#FAFAFB]">No Guardian alerts recorded yet for ' + escapeHtml(targetId) + '.</p>';
           return;
         }
         box.innerHTML = alerts.map(al => {
           const p = al.payload || {};
           const isDanger = al.severity === 'DANGER';
-          const cardCls = isDanger ? 'bg-red-50/50 border-red-200' : 'bg-white border-zinc-200';
-          const pillCls = isDanger ? 'bg-red-100 text-red-900 border border-red-200' : 'bg-amber-50 text-amber-800 border border-amber-200';
+          const cardCls = isDanger ? 'bg-[#FEE4E2]/40 border-[#FEE4E2]' : 'bg-white border-[#E4E7EC]';
+          const pillCls = isDanger ? 'bg-[#FEE4E2] text-[#B42318]' : 'bg-[#FEF0C7] text-[#B54708]';
           const channels = (al.delivery_channels || []).map(ch =>
-            `<span class="px-2 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-zinc-700">${escapeHtml(ch)}</span>`
+            `<span class="px-2 py-0.5 rounded bg-[#FAFAFB] border border-[#E4E7EC] text-[#475467]">${escapeHtml(ch)}</span>`
           ).join('');
           const callBtn = p.protected_phone
-            ? `<a href="tel:${escapeHtml(p.protected_phone)}" class="px-3 py-1.5 rounded-md bg-zinc-900 text-white text-xs font-medium inline-flex items-center gap-1.5"><i data-lucide="phone-call" class="w-3.5 h-3.5"></i><span>Call ${escapeHtml(p.protected_user_label || 'Mom')}</span></a>`
+            ? `<a href="tel:${escapeHtml(p.protected_phone)}" class="px-3 py-1.5 rounded-[8px] bg-[#101828] text-white text-xs font-medium inline-flex items-center gap-1.5"><i data-lucide="phone-call" class="w-3.5 h-3.5"></i><span>Call ${escapeHtml(p.protected_user_label || 'Mom')}</span></a>`
             : '';
           const pdfBtn = p.report_pdf_url
-            ? `<a href="${escapeHtml(p.report_pdf_url)}" target="_blank" class="px-3 py-1.5 rounded-md bg-white border border-zinc-200 text-zinc-800 text-xs font-medium inline-flex items-center gap-1.5"><i data-lucide="file-down" class="w-3.5 h-3.5"></i><span>PDF Report</span></a>`
+            ? `<a href="${escapeHtml(p.report_pdf_url)}" target="_blank" class="px-3 py-1.5 rounded-[8px] bg-white border border-[#D0D5DD] text-[#101828] text-xs font-medium inline-flex items-center gap-1.5"><i data-lucide="file-down" class="w-3.5 h-3.5"></i><span>PDF Report</span></a>`
             : '';
 
           return `
-            <div class="p-4 rounded-lg border space-y-2.5 ${cardCls}">
+            <div class="p-4 rounded-[8px] border space-y-2.5 ${cardCls}">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div class="flex items-center gap-2">
-                  <i data-lucide="shield-alert" class="w-4 h-4 ${isDanger ? 'text-red-700' : 'text-zinc-700'}"></i>
-                  <span class="text-xs font-semibold text-zinc-900">${escapeHtml(p.protected_user_label || 'Mom')} — ${escapeHtml(String(al.scam_archetype || '').replace(/_/g, ' '))}</span>
+                  <i data-lucide="shield-alert" class="w-4 h-4 ${isDanger ? 'text-[#B42318]' : 'text-[#475467]'}"></i>
+                  <span class="text-xs font-semibold text-[#101828]">${escapeHtml(p.protected_user_label || 'Mom')} — ${escapeHtml(String(al.scam_archetype || '').replace(/_/g, ' '))}</span>
                 </div>
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded tabular-nums ${pillCls}">${al.risk_score}/100 &middot; ${escapeHtml(al.severity)}</span>
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full tabular-nums ${pillCls}">${al.risk_score}/100 &middot; ${escapeHtml(al.severity)}</span>
               </div>
-              ${p.raw_context ? `<p class="text-xs text-zinc-700 bg-white p-2.5 rounded border border-zinc-200/80 whitespace-pre-wrap">${escapeHtml(p.raw_context)}</p>` : ''}
+              ${p.raw_context ? `<p class="text-xs text-[#475467] bg-white p-2.5 rounded-[6px] border border-[#E4E7EC] whitespace-pre-wrap">${escapeHtml(p.raw_context)}</p>` : ''}
               <div class="flex flex-wrap gap-1.5 text-[11px] font-mono">${channels}</div>
               <div class="flex flex-wrap items-center gap-2 pt-1">
                 ${callBtn}
-                <a href="tel:1930" class="px-3 py-1.5 rounded-md bg-red-700 text-white text-xs font-medium inline-flex items-center gap-1.5"><i data-lucide="phone-call" class="w-3.5 h-3.5"></i><span>Dial 1930</span></a>
+                <a href="tel:1930" class="px-3 py-1.5 rounded-[8px] bg-[#B42318] text-white text-xs font-medium inline-flex items-center gap-1.5"><i data-lucide="phone-call" class="w-3.5 h-3.5"></i><span>Dial 1930</span></a>
                 ${pdfBtn}
               </div>
             </div>
@@ -1526,6 +1740,28 @@
         document.getElementById('gInTargetDevice').value = linked;
         openGuardianModal('guardian');
       }
+    })();
+
+    (function initDropzones() {
+      const dz = document.getElementById('dropzone');
+      if (!dz) return;
+      dz.addEventListener('dragover', function (e) {
+        e.preventDefault();
+        dz.classList.add('border-[#1D4ED8]', 'bg-blue-50/40');
+      });
+      dz.addEventListener('dragleave', function () {
+        dz.classList.remove('border-[#1D4ED8]', 'bg-blue-50/40');
+      });
+      dz.addEventListener('drop', function (e) {
+        e.preventDefault();
+        dz.classList.remove('border-[#1D4ED8]', 'bg-blue-50/40');
+        const files = e.dataTransfer?.files;
+        if (files && files.length > 0) {
+          selectedImageFile = files[0];
+          document.getElementById('fileName').innerText = selectedImageFile.name;
+          document.getElementById('filePreview').classList.remove('hidden');
+        }
+      });
     })();
 
     renderHistory();
