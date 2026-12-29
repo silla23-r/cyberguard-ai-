@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="application-name" content="CyberGuard AI">
   <title>CyberGuard AI — Multimodal Fraud &amp; Scam Defense</title>
 
   <!-- Progressive Web App (PWA) Mobile Install Support -->
@@ -357,6 +358,25 @@
               <i data-lucide="external-link" class="w-4 h-4 text-[#027A48]"></i>
               <span>Copy all &amp; open WhatsApp Web</span>
             </button>
+          </div>
+
+          <div id="waImportBanner" class="hidden p-3 rounded-[8px] bg-blue-50/60 border border-[#BFDBFE] text-xs text-[#101828] flex flex-wrap items-center justify-between gap-2">
+            <span id="waImportBannerMsg">Imported copied content from WhatsApp Web.</span>
+            <button type="button" onclick="startAnalysis()"
+              class="min-h-[34px] px-3.5 rounded-[6px] bg-[#1D4ED8] hover:bg-[#1E3A8A] text-white font-medium text-xs cursor-pointer transition">
+              Scan imported evidence now
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-[8px] bg-[#FAFAFB] border border-[#E4E7EC] text-[12px] text-[#475467]">
+            <span>
+              Want Ctrl+C inside WhatsApp Web to jump straight back here? Install our Chrome extension (unzip &amp; Load Unpacked in <code class="text-[#101828]">chrome://extensions</code>).
+            </span>
+            <a href="/static/cyberguard-whatsapp-extension.zip" download
+              class="inline-flex items-center gap-1.5 font-medium text-[#1D4ED8] hover:text-[#1E3A8A] shrink-0">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Download Extension</span>
+            </a>
           </div>
 
           <div id="waShareBanner" class="hidden p-3 rounded-[8px] bg-[#D1FADF]/40 border border-[#A6F4C5] text-xs text-[#101828] flex flex-wrap items-center justify-between gap-2">
@@ -986,6 +1006,13 @@
           }
         } catch (err) {}
       }
+      try {
+        window.postMessage({
+          source: 'cyberguard-webapp',
+          type: 'CG_OPENED_WHATSAPP',
+          origin: window.location.origin
+        }, window.location.origin);
+      } catch (e) {}
       const win = window.open(waUrl, '_blank', 'noopener,noreferrer');
       if (!win) {
         window.location.href = waUrl;
@@ -2073,6 +2100,75 @@
         refreshPreparedPhotos();
       }
     });
+
+    function dataUrlsToFiles(photos) {
+      const files = [];
+      for (let i = 0; i < (photos || []).length; i += 1) {
+        const p = photos[i];
+        if (!p || !p.dataUrl || p.dataUrl.indexOf(',') === -1) continue;
+        try {
+          const splitIdx = p.dataUrl.indexOf(',');
+          const header = p.dataUrl.slice(0, splitIdx);
+          const b64 = p.dataUrl.slice(splitIdx + 1);
+          const m = header.match(/data:([^;]+);base64/i);
+          const mime = p.mime || (m ? m[1] : 'image/png');
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let j = 0; j < bin.length; j += 1) bytes[j] = bin.charCodeAt(j);
+          files.push(new File([bytes], p.name || ('whatsapp_photo_' + (i + 1) + '.png'), { type: mime }));
+        } catch (err) {}
+      }
+      return files;
+    }
+
+    function applyImportedWhatsAppPayload(payload) {
+      const text = String((payload && payload.text) || '').trim();
+      const importedPhotos = dataUrlsToFiles(Array.isArray(payload && payload.photos) ? payload.photos : []);
+      if (!text && importedPhotos.length === 0) return;
+
+      if (text) {
+        document.getElementById('waInputText').value = text;
+        document.getElementById('textInput').value = text;
+      }
+      if (importedPhotos.length > 0) {
+        selectedImageFiles = importedPhotos;
+        refreshPreparedPhotos();
+      }
+      switchTab(importedPhotos.length > 0 && !text ? 'image' : 'whatsapp');
+
+      const banner = document.getElementById('waImportBanner');
+      const msgEl = document.getElementById('waImportBannerMsg');
+      if (banner && msgEl) {
+        const parts = [];
+        if (text) parts.push('copied message');
+        if (importedPhotos.length > 0) parts.push(importedPhotos.length + ' photo(s)');
+        const fromChat = payload && payload.sourceChat ? ' (' + payload.sourceChat + ')' : '';
+        msgEl.innerText = 'Imported ' + parts.join(' & ') + ' from WhatsApp Web' + fromChat + '.';
+        banner.classList.remove('hidden');
+      }
+      const card = document.getElementById('scanCard');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    window.addEventListener('message', function (event) {
+      if (event.origin !== window.location.origin || !event.data) return;
+      const d = event.data;
+      if (d.source === 'cyberguard-extension' && d.type === 'CG_WA_IMPORT' && d.payload) {
+        applyImportedWhatsAppPayload(d.payload);
+        try {
+          window.postMessage({ source: 'cyberguard-webapp', type: 'CG_WA_IMPORT_ACK' }, window.location.origin);
+        } catch (e) {}
+      }
+    });
+
+    (function initBridgeAndQueryImport() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const qText = params.get('wa_text');
+        if (qText) applyImportedWhatsAppPayload({ text: qText });
+        window.postMessage({ source: 'cyberguard-webapp', type: 'CG_WEBAPP_READY' }, window.location.origin);
+      } catch (e) {}
+    })();
 
     renderHistory();
     lucide.createIcons();

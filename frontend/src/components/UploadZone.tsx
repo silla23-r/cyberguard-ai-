@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   FileCheck,
   Loader2,
@@ -11,12 +11,15 @@ import {
   ArrowRight,
   ExternalLink,
   ImagePlus,
+  Download,
 } from "lucide-react";
 import { simulateWhatsAppMessage, blockWhatsAppFraudster } from "@/lib/api";
 import { getOrCreateDeviceId } from "@/lib/guardianPush";
 import {
   buildWhatsAppScanMessage,
   copyEverythingAndOpenWhatsApp,
+  dataUrlsToFiles,
+  ImportedPhotoData,
   PreparedPhotoBundle,
   WhatsAppShareOutcome,
 } from "@/lib/whatsappShare";
@@ -116,6 +119,73 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
   const [blocking, setBlocking] = useState(false);
   const [waShareFeedback, setWaShareFeedback] = useState<WhatsAppShareOutcome | null>(null);
   const [waSharing, setWaSharing] = useState(false);
+  const [importedBanner, setImportedBanner] = useState<{
+    photoCount: number;
+    hasText: boolean;
+    sourceChat?: string;
+  } | null>(null);
+
+  useEffect(() => {
+    const applyImported = (payload: {
+      text?: string;
+      photos?: ImportedPhotoData[];
+      sourceChat?: string;
+    }) => {
+      const importedText = String(payload.text || "").trim();
+      const importedPhotos = Array.isArray(payload.photos) ? dataUrlsToFiles(payload.photos) : [];
+      if (!importedText && importedPhotos.length === 0) return;
+
+      if (importedText) {
+        setWaInput(importedText);
+        setTextInput(importedText);
+      }
+      if (importedPhotos.length > 0) {
+        updateImageFiles(importedPhotos);
+      }
+      setActiveTab(importedPhotos.length > 0 && !importedText ? "image" : "whatsapp");
+      setImportedBanner({
+        photoCount: importedPhotos.length,
+        hasText: Boolean(importedText),
+        sourceChat: payload.sourceChat || undefined,
+      });
+    };
+
+    const onWindowMessage = (event: MessageEvent) => {
+      if (typeof window === "undefined" || event.origin !== window.location.origin) return;
+      const d = event.data;
+      if (d && d.source === "cyberguard-extension" && d.type === "CG_WA_IMPORT" && d.payload) {
+        applyImported(d.payload);
+        try {
+          window.postMessage(
+            { source: "cyberguard-webapp", type: "CG_WA_IMPORT_ACK" },
+            window.location.origin
+          );
+        } catch {
+          // Ignore ack failure
+        }
+      }
+    };
+
+    window.addEventListener("message", onWindowMessage);
+
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qText = params.get("wa_text");
+      if (qText) {
+        applyImported({ text: qText });
+      }
+      window.postMessage(
+        { source: "cyberguard-webapp", type: "CG_WEBAPP_READY" },
+        window.location.origin
+      );
+    } catch {
+      // Ignore query/bridge startup errors
+    }
+
+    return () => {
+      window.removeEventListener("message", onWindowMessage);
+    };
+  }, []);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const waPhotoInputRef = useRef<HTMLInputElement>(null);
@@ -722,6 +792,29 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
             </button>
           </div>
 
+          {importedBanner && (
+            <div className="p-3 rounded-[8px] bg-blue-50/60 border border-[#BFDBFE] text-xs text-[#101828] flex flex-wrap items-center justify-between gap-2">
+              <span>
+                Imported{" "}
+                {[
+                  importedBanner.hasText ? "copied message" : null,
+                  importedBanner.photoCount > 0 ? `${importedBanner.photoCount} photo(s)` : null,
+                ]
+                  .filter(Boolean)
+                  .join(" & ")}{" "}
+                from WhatsApp Web{importedBanner.sourceChat ? ` (${importedBanner.sourceChat})` : ""}.
+              </span>
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={isLoading}
+                className="min-h-[34px] px-3.5 rounded-[6px] bg-[#1D4ED8] hover:bg-[#1E3A8A] text-white font-medium text-xs cursor-pointer transition disabled:opacity-60"
+              >
+                {isLoading ? "Scanning..." : "Scan imported evidence now"}
+              </button>
+            </div>
+          )}
+
           {waShareFeedback && (
             <div className="p-3 rounded-[8px] bg-[#D1FADF]/40 border border-[#A6F4C5] text-xs text-[#101828] flex flex-wrap items-center justify-between gap-2">
               <span>
@@ -741,6 +834,20 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
               </a>
             </div>
           )}
+
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-[8px] bg-[#FAFAFB] border border-[#E4E7EC] text-[12px] text-[#475467]">
+            <span>
+              Want Ctrl+C inside WhatsApp Web to jump straight back here? Install our Chrome extension (unzip &amp; Load Unpacked in <code className="text-[#101828]">chrome://extensions</code>).
+            </span>
+            <a
+              href="/cyberguard-whatsapp-extension.zip"
+              download
+              className="inline-flex items-center gap-1.5 font-medium text-[#1D4ED8] hover:text-[#1E3A8A] shrink-0"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Download Extension</span>
+            </a>
+          </div>
 
           {waChat && (
             <div className="rounded-[8px] bg-[#FAFAFB] border border-[#E4E7EC] p-4 space-y-3.5 max-h-[440px] overflow-y-auto">

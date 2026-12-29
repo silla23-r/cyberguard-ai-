@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  applicationName: "CyberGuard AI",
   title: "CyberGuard AI — Multimodal Fraud & Scam Defense",
   description: "Real-time AI verification against Digital Arrest, UPI scams, and phishing intimidation.",
   appleWebApp: {

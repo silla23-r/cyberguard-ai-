@@ -206,6 +206,35 @@ export function buildWhatsAppWebUrl(text?: string): string {
   return isMobile ? `https://wa.me/?text=${encoded}` : `https://web.whatsapp.com/send?text=${encoded}`;
 }
 
+export interface ImportedPhotoData {
+  name: string;
+  mime: string;
+  dataUrl: string;
+}
+
+export function dataUrlsToFiles(photos: ImportedPhotoData[]): File[] {
+  const out: File[] = [];
+  for (let i = 0; i < photos.length; i += 1) {
+    const p = photos[i];
+    if (!p?.dataUrl || !p.dataUrl.includes(",")) continue;
+    try {
+      const [header, b64] = p.dataUrl.split(",", 2);
+      const mimeMatch = header.match(/data:([^;]+);base64/i);
+      const mime = p.mime || mimeMatch?.[1] || "image/png";
+      const binary = atob(b64);
+      const bytes = new Uint8Array(binary.length);
+      for (let j = 0; j < binary.length; j += 1) {
+        bytes[j] = binary.charCodeAt(j);
+      }
+      const fname = p.name || `whatsapp_photo_${i + 1}.png`;
+      out.push(new File([bytes], fname, { type: mime }));
+    } catch {
+      // Skip malformed image entry
+    }
+  }
+  return out;
+}
+
 export interface WhatsAppShareOutcome {
   waUrl: string;
   copiedText: boolean;
@@ -290,6 +319,18 @@ export async function copyEverythingAndOpenWhatsApp(options: {
 
   let popupOpened = false;
   if (typeof window !== "undefined") {
+    try {
+      window.postMessage(
+        {
+          source: "cyberguard-webapp",
+          type: "CG_OPENED_WHATSAPP",
+          origin: window.location.origin,
+        },
+        window.location.origin
+      );
+    } catch {
+      // Ignore bridge notification failure
+    }
     const win = window.open(waUrl, "_blank", "noopener,noreferrer");
     popupOpened = Boolean(win);
     if (!win && redirectSameTabIfBlocked) {
