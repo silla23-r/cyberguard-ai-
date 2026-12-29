@@ -6,6 +6,7 @@ import {
   BellOff,
   CheckCircle2,
   Copy,
+  ExternalLink,
   FileDown,
   PhoneCall,
   RefreshCw,
@@ -14,6 +15,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { copyEverythingAndOpenWhatsApp } from "@/lib/whatsappShare";
 import {
   fetchGuardianAlerts,
   fetchGuardianStatus,
@@ -368,6 +370,18 @@ export const GuardianModal: React.FC<GuardianModalProps> = ({
                         className="text-xs px-3 py-1.5 rounded-[8px] bg-[#1D4ED8] hover:bg-[#1E3A8A] text-white font-medium shrink-0 cursor-pointer"
                       >
                         {copiedKey === "url" ? "Copied" : "Copy"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          copyEverythingAndOpenWhatsApp({
+                            text: `CyberGuard AI Guardian Protection link for ${status.protected_label || protectedLabel}: ${guardianShareUrl}`,
+                          })
+                        }
+                        className="text-xs px-3 py-1.5 rounded-[8px] bg-white border border-[#D0D5DD] hover:border-[#98A2B3] text-[#101828] font-medium inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5 text-[#027A48]" />
+                        <span>WhatsApp Web</span>
                       </button>
                     </div>
                   </div>

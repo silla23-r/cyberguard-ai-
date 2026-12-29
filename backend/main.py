@@ -64,7 +64,10 @@ async def root():
     """Serves the built-in standalone UI dashboard if present, or health info."""
     index_file = settings.STATIC_DIR / "index.html"
     if index_file.exists():
-        return FileResponse(str(index_file))
+        return FileResponse(
+            str(index_file),
+            headers={"Cache-Control": "no-store, no-cache, must-revalidate"},
+        )
     return {
         "service": "CyberGuard AI Agent Backend",
         "status": "online",

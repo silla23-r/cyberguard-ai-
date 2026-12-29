@@ -9,9 +9,17 @@ import {
   UserX,
   X,
   ArrowRight,
+  ExternalLink,
+  ImagePlus,
 } from "lucide-react";
 import { simulateWhatsAppMessage, blockWhatsAppFraudster } from "@/lib/api";
 import { getOrCreateDeviceId } from "@/lib/guardianPush";
+import {
+  buildWhatsAppScanMessage,
+  copyEverythingAndOpenWhatsApp,
+  PreparedPhotoBundle,
+  WhatsAppShareOutcome,
+} from "@/lib/whatsappShare";
 import { AnalysisResponse, UploadMetadata, UploadModality } from "@/lib/types";
 import { getTranslation } from "@/lib/translations";
 
@@ -21,6 +29,9 @@ interface UploadZoneProps {
   selectedLang: string;
   onAnalysisResult?: (data: AnalysisResponse, meta: UploadMetadata) => void;
   onOpenFullResult?: () => void;
+  photos?: File[];
+  onPhotosChange?: (files: File[]) => void;
+  preparedPhotoBundle?: PreparedPhotoBundle | null;
 }
 
 async function createImageThumbnail(file: File): Promise<string | null> {
@@ -74,23 +85,40 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
   selectedLang,
   onAnalysisResult,
   onOpenFullResult,
+  photos,
+  onPhotosChange,
+  preparedPhotoBundle,
 }) => {
   const t = getTranslation(selectedLang);
   const [activeTab, setActiveTab] = useState<"image" | "audio" | "apk" | "text" | "whatsapp">("image");
-  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [localImageFiles, setLocalImageFiles] = useState<File[]>([]);
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [apkFile, setApkFile] = useState<File | null>(null);
   const [textInput, setTextInput] = useState("");
   const [isDragging, setIsDragging] = useState(false);
 
-  // WhatsApp Simulator State
+  const imageFiles = photos ?? localImageFiles;
+  const updateImageFiles = (next: File[]) => {
+    setLocalImageFiles(next);
+    onPhotosChange?.(next);
+  };
+
+  // WhatsApp Simulator + Direct WhatsApp Web Share State
   const [waInput, setWaInput] = useState("");
   const [waSending, setWaSending] = useState(false);
-  const [waChat, setWaChat] = useState<{ userText: string; botReply: string; isDanger: boolean } | null>(null);
+  const [waChat, setWaChat] = useState<{
+    userText: string;
+    botReply: string;
+    isDanger: boolean;
+    result?: AnalysisResponse;
+  } | null>(null);
   const [isBlocked, setIsBlocked] = useState(false);
   const [blocking, setBlocking] = useState(false);
+  const [waShareFeedback, setWaShareFeedback] = useState<WhatsAppShareOutcome | null>(null);
+  const [waSharing, setWaSharing] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const waPhotoInputRef = useRef<HTMLInputElement>(null);
   const audioInputRef = useRef<HTMLInputElement>(null);
   const apkInputRef = useRef<HTMLInputElement>(null);
   const [loadingApkPreset, setLoadingApkPreset] = useState<string | null>(null);
@@ -132,21 +160,26 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
   const handleDrop = (e: React.DragEvent<HTMLDivElement>, target: "image" | "audio" | "apk") => {
     e.preventDefault();
     setIsDragging(false);
-    const dropped = e.dataTransfer.files?.[0];
-    if (!dropped) return;
-    if (target === "image") setImageFile(dropped);
-    else if (target === "audio") setAudioFile(dropped);
-    else if (target === "apk") setApkFile(dropped);
+    const droppedList = Array.from(e.dataTransfer.files || []);
+    if (droppedList.length === 0) return;
+    if (target === "image") {
+      updateImageFiles([...imageFiles, ...droppedList.filter((f) => f.type.startsWith("image/"))]);
+    } else if (target === "audio") {
+      setAudioFile(droppedList[0]);
+    } else if (target === "apk") {
+      setApkFile(droppedList[0]);
+    }
   };
 
   const handleSubmit = async () => {
-    if (!imageFile && !audioFile && !apkFile && !textInput.trim()) {
+    const primaryImage = imageFiles[0] || null;
+    if (!primaryImage && !audioFile && !apkFile && !textInput.trim()) {
       alert("Please upload a screenshot, audio file, APK file, or paste a message.");
       return;
     }
 
     const formData = new FormData();
-    if (imageFile) formData.append("image", imageFile);
+    if (primaryImage) formData.append("image", primaryImage);
     if (audioFile) formData.append("audio", audioFile);
     if (apkFile) formData.append("apk_file", apkFile);
     if (textInput.trim()) formData.append("text", textInput.trim());
@@ -155,18 +188,19 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
     if (deviceId) formData.append("device_id", deviceId);
 
     const attachedNames: string[] = [];
-    if (imageFile) attachedNames.push(imageFile.name);
+    if (imageFiles.length === 1) attachedNames.push(imageFiles[0].name);
+    else if (imageFiles.length > 1) attachedNames.push(`${imageFiles[0].name} (+${imageFiles.length - 1} photos)`);
     if (audioFile) attachedNames.push(audioFile.name);
     if (apkFile) attachedNames.push(apkFile.name);
 
     const modalCount =
-      (imageFile ? 1 : 0) + (audioFile ? 1 : 0) + (apkFile ? 1 : 0) + (textInput.trim() ? 1 : 0);
+      (primaryImage ? 1 : 0) + (audioFile ? 1 : 0) + (apkFile ? 1 : 0) + (textInput.trim() ? 1 : 0);
     let inputType: UploadModality = "text";
     if (modalCount > 1) {
       inputType = "multimodal";
     } else if (apkFile) {
       inputType = "apk";
-    } else if (imageFile) {
+    } else if (primaryImage) {
       inputType = "image";
     } else if (audioFile) {
       inputType = "audio";
@@ -175,9 +209,9 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
     const trimmedText = textInput.trim();
     const textSnippet = trimmedText.length > 72 ? trimmedText.slice(0, 72) + "..." : trimmedText;
     const inputLabel = attachedNames.length > 0 ? attachedNames.join(" + ") : textSnippet || "Submission";
-    const totalBytes =
-      (imageFile?.size || 0) + (audioFile?.size || 0) + (apkFile?.size || 0) || undefined;
-    const previewThumbnail = imageFile ? await createImageThumbnail(imageFile) : null;
+    const totalPhotoBytes = imageFiles.reduce((acc, f) => acc + f.size, 0);
+    const totalBytes = totalPhotoBytes + (audioFile?.size || 0) + (apkFile?.size || 0) || undefined;
+    const previewThumbnail = primaryImage ? await createImageThumbnail(primaryImage) : null;
 
     onAnalyze(formData, {
       inputType,
@@ -194,6 +228,7 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
     }
 
     setIsBlocked(false);
+    setWaShareFeedback(null);
     setWaSending(true);
     try {
       const res = await simulateWhatsAppMessage(
@@ -202,35 +237,39 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
         getOrCreateDeviceId()
       );
       const isDanger = (res.verdict?.risk_score || 0) >= 40 || res.verdict?.severity === "DANGER";
+      const analysisPayload: AnalysisResponse | undefined = res.verdict
+        ? {
+            session_id: "WA-" + Date.now().toString(36).toUpperCase(),
+            verdict: res.verdict,
+            evidence: res.evidence || {
+              extracted_urls: [],
+              upi_vpas: [],
+              phone_numbers: [],
+              urgency_signals: [],
+            },
+            threat_intel: {
+              is_domain_suspicious: false,
+              virustotal_malicious_count: 0,
+              is_blacklisted_domain: false,
+              upi_vpa_suspicious: false,
+              upi_vpa_reasons: [],
+              redirect_chains: [],
+            },
+            coercion: undefined,
+            report_pdf_url: res.report_pdf_url,
+            audio_advisory_url: res.audio_advisory_url,
+            steps: res.steps || [],
+          }
+        : undefined;
+
       setWaChat({
         userText: waInput.trim(),
         botReply: res.whatsapp_rendered_reply || "Threat analysis completed.",
         isDanger,
+        result: analysisPayload,
       });
 
-      if (onAnalysisResult && res.verdict) {
-        const analysisPayload: AnalysisResponse = {
-          session_id: "WA-" + Date.now().toString(36).toUpperCase(),
-          verdict: res.verdict,
-          evidence: res.evidence || {
-            extracted_urls: [],
-            upi_vpas: [],
-            phone_numbers: [],
-            urgency_signals: [],
-          },
-          threat_intel: {
-            is_domain_suspicious: false,
-            virustotal_malicious_count: 0,
-            is_blacklisted_domain: false,
-            upi_vpa_suspicious: false,
-            upi_vpa_reasons: [],
-            redirect_chains: [],
-          },
-          coercion: undefined,
-          report_pdf_url: res.report_pdf_url,
-          audio_advisory_url: res.audio_advisory_url,
-          steps: res.steps || [],
-        };
+      if (onAnalysisResult && analysisPayload) {
         const msgText = waInput.trim();
         onAnalysisResult(analysisPayload, {
           inputType: "whatsapp",
@@ -245,73 +284,41 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
     }
   };
 
+  const handleOpenWhatsAppWeb = async () => {
+    const messageBody = waInput.trim() || waChat?.userText || textInput.trim();
+    if (!messageBody && imageFiles.length === 0 && !waChat) {
+      alert("Enter a message or attach photos first to copy and send on WhatsApp Web.");
+      return;
+    }
+
+    setWaSharing(true);
+    try {
+      const appUrl = typeof window !== "undefined" ? window.location.origin : undefined;
+      const fullText = buildWhatsAppScanMessage({
+        messageText: messageBody,
+        botReply: waChat?.botReply,
+        result: waChat?.result || null,
+        photoCount: imageFiles.length,
+        appUrl,
+      });
+
+      const outcome = await copyEverythingAndOpenWhatsApp({
+        text: fullText,
+        photos: imageFiles,
+        preparedBundle: preparedPhotoBundle,
+      });
+      setWaShareFeedback(outcome);
+    } finally {
+      setWaSharing(false);
+    }
+  };
+
   const tabClass = (active: boolean) =>
     `min-h-[44px] px-5 rounded-[8px] font-medium text-sm border-0 cursor-pointer transition ${
       active
         ? "bg-[#101828] text-white"
         : "bg-transparent text-[#475467] hover:text-[#101828] hover:bg-[#F9FAFB]"
     }`;
-
-  const renderDropzone = ({
-    prompt,
-    hint,
-    file,
-    onClear,
-    onPick,
-    target,
-  }: {
-    prompt: string;
-    hint: string;
-    file: File | null;
-    onClear: () => void;
-    onPick: () => void;
-    target: "image" | "audio" | "apk";
-  }) => (
-    <div
-      onClick={onPick}
-      onDragOver={(e) => {
-        e.preventDefault();
-        setIsDragging(true);
-      }}
-      onDragLeave={() => setIsDragging(false)}
-      onDrop={(e) => handleDrop(e, target)}
-      className={`border border-dashed rounded-[8px] py-14 px-6 text-center flex flex-col gap-3 items-center justify-center cursor-pointer transition ${
-        isDragging ? "border-[#1D4ED8] bg-blue-50/40" : "border-[#98A2B3] bg-white hover:bg-[#FAFAFB]"
-      }`}
-    >
-      <strong className="font-semibold text-[#101828] text-[15px]">{prompt}</strong>
-      <span className="text-[#475467] text-[13px]">{hint}</span>
-
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onPick();
-        }}
-        className="min-h-[44px] px-5 rounded-[8px] font-medium text-sm bg-white text-[#101828] border border-[#D0D5DD] hover:border-[#98A2B3] hover:bg-[#F9FAFB] cursor-pointer transition mt-1"
-      >
-        {file ? t.upload.changeFile : t.upload.chooseFile}
-      </button>
-
-      {file && (
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="mt-1 inline-flex items-center gap-2 px-3 py-1.5 rounded-[8px] bg-[#FAFAFB] border border-[#E4E7EC] text-xs font-mono text-[#101828]"
-        >
-          <FileCheck className="w-4 h-4 text-[#027A48] shrink-0" />
-          <span className="truncate max-w-[240px]">{file.name}</span>
-          <button
-            type="button"
-            aria-label="Remove file"
-            onClick={onClear}
-            className="text-[#475467] hover:text-[#101828] p-0.5 cursor-pointer"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
-    </div>
-  );
 
   return (
     <section
@@ -337,24 +344,71 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
         </button>
       </div>
 
-      {/* Tab 1: Image / QR */}
+      {/* Tab 1: Image / QR (supports single or multiple photos) */}
       {activeTab === "image" && (
         <>
           <input
             type="file"
             ref={fileInputRef}
             accept="image/*"
+            multiple
             className="hidden"
-            onChange={(e) => setImageFile(e.target.files?.[0] || null)}
+            onChange={(e) => {
+              const selected = Array.from(e.target.files || []);
+              if (selected.length > 0) updateImageFiles(selected);
+            }}
           />
-          {renderDropzone({
-            prompt: t.upload.dropImagePrompt,
-            hint: t.upload.dropImageHint,
-            file: imageFile,
-            onClear: () => setImageFile(null),
-            onPick: () => fileInputRef.current?.click(),
-            target: "image",
-          })}
+          <div
+            onClick={() => fileInputRef.current?.click()}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDragging(true);
+            }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={(e) => handleDrop(e, "image")}
+            className={`border border-dashed rounded-[8px] py-14 px-6 text-center flex flex-col gap-3 items-center justify-center cursor-pointer transition ${
+              isDragging ? "border-[#1D4ED8] bg-blue-50/40" : "border-[#98A2B3] bg-white hover:bg-[#FAFAFB]"
+            }`}
+          >
+            <strong className="font-semibold text-[#101828] text-[15px]">{t.upload.dropImagePrompt}</strong>
+            <span className="text-[#475467] text-[13px]">{t.upload.dropImageHint}</span>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                fileInputRef.current?.click();
+              }}
+              className="min-h-[44px] px-5 rounded-[8px] font-medium text-sm bg-white text-[#101828] border border-[#D0D5DD] hover:border-[#98A2B3] hover:bg-[#F9FAFB] cursor-pointer transition mt-1"
+            >
+              {imageFiles.length > 0 ? t.upload.changeFile : t.upload.chooseFile}
+            </button>
+
+            {imageFiles.length > 0 && (
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="mt-2 flex flex-wrap items-center justify-center gap-2"
+              >
+                {imageFiles.map((f, idx) => (
+                  <div
+                    key={`${f.name}-${idx}`}
+                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[8px] bg-[#FAFAFB] border border-[#E4E7EC] text-xs font-mono text-[#101828]"
+                  >
+                    <FileCheck className="w-4 h-4 text-[#027A48] shrink-0" />
+                    <span className="truncate max-w-[200px]">{f.name}</span>
+                    <button
+                      type="button"
+                      aria-label={`Remove ${f.name}`}
+                      onClick={() => updateImageFiles(imageFiles.filter((_, i) => i !== idx))}
+                      className="text-[#475467] hover:text-[#101828] p-0.5 cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </>
       )}
 
@@ -368,14 +422,48 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
             className="hidden"
             onChange={(e) => setAudioFile(e.target.files?.[0] || null)}
           />
-          {renderDropzone({
-            prompt: t.upload.dropAudioPrompt,
-            hint: t.upload.dropAudioHint,
-            file: audioFile,
-            onClear: () => setAudioFile(null),
-            onPick: () => audioInputRef.current?.click(),
-            target: "audio",
-          })}
+          <div
+            onClick={() => audioInputRef.current?.click()}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDragging(true);
+            }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={(e) => handleDrop(e, "audio")}
+            className={`border border-dashed rounded-[8px] py-14 px-6 text-center flex flex-col gap-3 items-center justify-center cursor-pointer transition ${
+              isDragging ? "border-[#1D4ED8] bg-blue-50/40" : "border-[#98A2B3] bg-white hover:bg-[#FAFAFB]"
+            }`}
+          >
+            <strong className="font-semibold text-[#101828] text-[15px]">{t.upload.dropAudioPrompt}</strong>
+            <span className="text-[#475467] text-[13px]">{t.upload.dropAudioHint}</span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                audioInputRef.current?.click();
+              }}
+              className="min-h-[44px] px-5 rounded-[8px] font-medium text-sm bg-white text-[#101828] border border-[#D0D5DD] hover:border-[#98A2B3] hover:bg-[#F9FAFB] cursor-pointer transition mt-1"
+            >
+              {audioFile ? t.upload.changeFile : t.upload.chooseFile}
+            </button>
+            {audioFile && (
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="mt-1 inline-flex items-center gap-2 px-3 py-1.5 rounded-[8px] bg-[#FAFAFB] border border-[#E4E7EC] text-xs font-mono text-[#101828]"
+              >
+                <FileCheck className="w-4 h-4 text-[#027A48] shrink-0" />
+                <span className="truncate max-w-[240px]">{audioFile.name}</span>
+                <button
+                  type="button"
+                  aria-label="Remove audio file"
+                  onClick={() => setAudioFile(null)}
+                  className="text-[#475467] hover:text-[#101828] p-0.5 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+          </div>
         </>
       )}
 
@@ -389,14 +477,48 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
             className="hidden"
             onChange={(e) => setApkFile(e.target.files?.[0] || null)}
           />
-          {renderDropzone({
-            prompt: t.upload.dropApkPrompt,
-            hint: t.upload.dropApkHint,
-            file: apkFile,
-            onClear: () => setApkFile(null),
-            onPick: () => apkInputRef.current?.click(),
-            target: "apk",
-          })}
+          <div
+            onClick={() => apkInputRef.current?.click()}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDragging(true);
+            }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={(e) => handleDrop(e, "apk")}
+            className={`border border-dashed rounded-[8px] py-14 px-6 text-center flex flex-col gap-3 items-center justify-center cursor-pointer transition ${
+              isDragging ? "border-[#1D4ED8] bg-blue-50/40" : "border-[#98A2B3] bg-white hover:bg-[#FAFAFB]"
+            }`}
+          >
+            <strong className="font-semibold text-[#101828] text-[15px]">{t.upload.dropApkPrompt}</strong>
+            <span className="text-[#475467] text-[13px]">{t.upload.dropApkHint}</span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                apkInputRef.current?.click();
+              }}
+              className="min-h-[44px] px-5 rounded-[8px] font-medium text-sm bg-white text-[#101828] border border-[#D0D5DD] hover:border-[#98A2B3] hover:bg-[#F9FAFB] cursor-pointer transition mt-1"
+            >
+              {apkFile ? t.upload.changeFile : t.upload.chooseFile}
+            </button>
+            {apkFile && (
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="mt-1 inline-flex items-center gap-2 px-3 py-1.5 rounded-[8px] bg-[#FAFAFB] border border-[#E4E7EC] text-xs font-mono text-[#101828]"
+              >
+                <FileCheck className="w-4 h-4 text-[#027A48] shrink-0" />
+                <span className="truncate max-w-[240px]">{apkFile.name}</span>
+                <button
+                  type="button"
+                  aria-label="Remove APK file"
+                  onClick={() => setApkFile(null)}
+                  className="text-[#475467] hover:text-[#101828] p-0.5 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+          </div>
 
           <div className="flex flex-wrap items-center gap-2 px-1">
             <span className="text-xs text-[#475467] font-medium">{t.upload.apkPresetsLabel}</span>
@@ -452,17 +574,23 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
         </div>
       )}
 
-      {/* Tab 5: WhatsApp Bot Simulator */}
+      {/* Tab 5: WhatsApp Bot & Direct WhatsApp Web Share */}
       {activeTab === "whatsapp" && (
         <div className="flex flex-col gap-3 p-1">
-          <div className="flex items-center justify-between px-3.5 py-3 bg-[#FAFAFB] border border-[#E4E7EC] rounded-[8px] gap-3">
+          <div className="flex flex-wrap items-center justify-between px-3.5 py-3 bg-[#FAFAFB] border border-[#E4E7EC] rounded-[8px] gap-3">
             <div>
               <p className="font-semibold text-sm text-[#101828]">{t.upload.waTitle}</p>
               <p className="text-xs text-[#475467] mt-0.5">{t.upload.waSubtitle}</p>
             </div>
-            <span className="text-[11px] px-2.5 py-1 rounded-[6px] bg-white border border-[#E4E7EC] text-[#475467] font-mono hidden sm:inline-block shrink-0">
-              /api/whatsapp/webhook
-            </span>
+            <button
+              type="button"
+              onClick={handleOpenWhatsAppWeb}
+              disabled={waSharing}
+              className="min-h-[38px] px-3.5 rounded-[8px] bg-white border border-[#D0D5DD] hover:border-[#98A2B3] hover:bg-[#F9FAFB] text-[#101828] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition shrink-0"
+            >
+              <ExternalLink className="w-3.5 h-3.5 text-[#027A48]" />
+              <span>{waSharing ? "Preparing..." : "Open WhatsApp Web"}</span>
+            </button>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -505,21 +633,98 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
             className="w-full bg-white border border-[#D0D5DD] focus:border-[#1D4ED8] rounded-[8px] p-3.5 text-sm text-[#101828] placeholder-[#98A2B3] focus:outline-none transition"
           />
 
-          <button
-            type="button"
-            onClick={handleWhatsAppSend}
-            disabled={waSending}
-            className="w-full min-h-[44px] px-5 rounded-[8px] font-medium text-sm bg-[#1D4ED8] hover:bg-[#1E3A8A] text-white border-0 flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
-          >
-            {waSending ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>{t.upload.waAnalyzingBtn}</span>
-              </>
-            ) : (
-              <span>{t.upload.waSendBtn}</span>
-            )}
-          </button>
+          {/* Optional Photos to attach & copy alongside message for WhatsApp Web */}
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 bg-[#FAFAFB] border border-[#E4E7EC] rounded-[8px]">
+            <input
+              type="file"
+              ref={waPhotoInputRef}
+              accept="image/*"
+              multiple
+              className="hidden"
+              onChange={(e) => {
+                const picked = Array.from(e.target.files || []);
+                if (picked.length > 0) updateImageFiles([...imageFiles, ...picked]);
+              }}
+            />
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              <button
+                type="button"
+                onClick={() => waPhotoInputRef.current?.click()}
+                className="min-h-[34px] px-3 rounded-[6px] bg-white border border-[#D0D5DD] hover:border-[#98A2B3] text-[#101828] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition"
+              >
+                <ImagePlus className="w-3.5 h-3.5 text-[#475467]" />
+                <span>Attach photos</span>
+              </button>
+              {imageFiles.length === 0 ? (
+                <span className="text-xs text-[#475467]">
+                  No photos attached (any screenshots added will copy with the message)
+                </span>
+              ) : (
+                imageFiles.map((f, idx) => (
+                  <span
+                    key={`wa-img-${f.name}-${idx}`}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-white border border-[#E4E7EC] text-xs font-mono text-[#101828]"
+                  >
+                    <span className="truncate max-w-[140px]">{f.name}</span>
+                    <button
+                      type="button"
+                      onClick={() => updateImageFiles(imageFiles.filter((_, i) => i !== idx))}
+                      aria-label={`Remove ${f.name}`}
+                      className="text-[#475467] hover:text-[#101828] cursor-pointer"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                ))
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={handleWhatsAppSend}
+              disabled={waSending}
+              className="min-h-[44px] px-5 rounded-[8px] font-medium text-sm bg-[#1D4ED8] hover:bg-[#1E3A8A] text-white border-0 flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
+            >
+              {waSending ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>{t.upload.waAnalyzingBtn}</span>
+                </>
+              ) : (
+                <span>{t.upload.waSendBtn}</span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleOpenWhatsAppWeb}
+              disabled={waSharing}
+              className="min-h-[44px] px-5 rounded-[8px] font-medium text-sm bg-white text-[#101828] border border-[#D0D5DD] hover:border-[#98A2B3] hover:bg-[#F9FAFB] flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
+            >
+              <ExternalLink className="w-4 h-4 text-[#027A48]" />
+              <span>Copy all &amp; open WhatsApp Web</span>
+            </button>
+          </div>
+
+          {waShareFeedback && (
+            <div className="p-3 rounded-[8px] bg-[#D1FADF]/40 border border-[#A6F4C5] text-xs text-[#101828] flex flex-wrap items-center justify-between gap-2">
+              <span>
+                {waShareFeedback.copiedPhotoCount > 0
+                  ? `Copied entire message and ${waShareFeedback.copiedPhotoCount} photo(s) to clipboard. Press Ctrl+V in WhatsApp Web to attach photos.`
+                  : "Copied entire message to clipboard and opened WhatsApp Web."}
+              </span>
+              <a
+                href={waShareFeedback.waUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#1D4ED8] hover:text-[#1E3A8A] underline shrink-0"
+              >
+                Open WhatsApp Web →
+              </a>
+            </div>
+          )}
 
           {waChat && (
             <div className="rounded-[8px] bg-[#FAFAFB] border border-[#E4E7EC] p-4 space-y-3.5 max-h-[440px] overflow-y-auto">

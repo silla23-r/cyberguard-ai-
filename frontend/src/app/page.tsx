@@ -14,6 +14,13 @@ import { Footer } from "@/components/Footer";
 import { analyzeSubmission } from "@/lib/api";
 import { fetchGuardianStatus, getOrCreateDeviceId, GuardianStatusResponse } from "@/lib/guardianPush";
 import { getTranslation } from "@/lib/translations";
+import {
+  buildWhatsAppScanMessage,
+  copyEverythingAndOpenWhatsApp,
+  PreparedPhotoBundle,
+  preparePhotoBundle,
+  WhatsAppShareOutcome,
+} from "@/lib/whatsappShare";
 import { AnalysisResponse, AgentStep, UploadHistoryItem, UploadMetadata } from "@/lib/types";
 
 const HISTORY_STORAGE_KEY = "cyberguard_upload_history_v1";
@@ -35,6 +42,11 @@ export default function Home() {
   const [timelineSteps, setTimelineSteps] = useState<AgentStep[]>([]);
   const [uploadHistory, setUploadHistory] = useState<UploadHistoryItem[]>([]);
 
+  // Uploaded photo files & precomputed clipboard PNG bundle
+  const [uploadedPhotos, setUploadedPhotos] = useState<File[]>([]);
+  const [preparedPhotoBundle, setPreparedPhotoBundle] = useState<PreparedPhotoBundle | null>(null);
+  const [resultWaShare, setResultWaShare] = useState<WhatsAppShareOutcome | null>(null);
+
   // Audio advisory playback & Section 65B verification UI state
   const [showAudioPlayer, setShowAudioPlayer] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -49,6 +61,20 @@ export default function Home() {
   const [guardianStatus, setGuardianStatus] = useState<GuardianStatusResponse>({ paired: false });
 
   const t = getTranslation(currentLang);
+
+  useEffect(() => {
+    let active = true;
+    if (uploadedPhotos.length === 0) {
+      setPreparedPhotoBundle(null);
+      return;
+    }
+    preparePhotoBundle(uploadedPhotos).then((bundle) => {
+      if (active) setPreparedPhotoBundle(bundle);
+    });
+    return () => {
+      active = false;
+    };
+  }, [uploadedPhotos]);
 
   useEffect(() => {
     try {
@@ -138,6 +164,7 @@ export default function Home() {
     setIsLoading(true);
     stopAudioPlayback();
     setSealState({ status: "idle" });
+    setResultWaShare(null);
     setShowPipeline(false);
 
     // Initial optimistic step
@@ -170,6 +197,7 @@ export default function Home() {
   const handleSelectHistoryItem = (item: UploadHistoryItem) => {
     stopAudioPlayback();
     setSealState({ status: "idle" });
+    setResultWaShare(null);
     setShowPipeline(false);
     setAnalysisResult(item.result);
     setActiveResultLabel(item.inputLabel);
@@ -188,6 +216,7 @@ export default function Home() {
 
   const handleNavigateScan = () => {
     stopAudioPlayback();
+    setResultWaShare(null);
     setViewMode("scan");
     setTimeout(() => {
       const el = document.getElementById("scan-section");
@@ -279,6 +308,23 @@ export default function Home() {
     }
   };
 
+  const handleShareResultWhatsAppWeb = async () => {
+    if (!analysisResult) return;
+    const appUrl = typeof window !== "undefined" ? window.location.origin : undefined;
+    const text = buildWhatsAppScanMessage({
+      result: analysisResult,
+      label: activeResultLabel,
+      photoCount: uploadedPhotos.length,
+      appUrl,
+    });
+    const outcome = await copyEverythingAndOpenWhatsApp({
+      text,
+      photos: uploadedPhotos,
+      preparedBundle: preparedPhotoBundle,
+    });
+    setResultWaShare(outcome);
+  };
+
   return (
     <div className="flex flex-col min-h-screen bg-[#FAFAFB] text-[#101828]">
       <Header
@@ -302,6 +348,9 @@ export default function Home() {
               onAnalyze={handleAnalyze}
               isLoading={isLoading}
               selectedLang={currentLang}
+              photos={uploadedPhotos}
+              onPhotosChange={setUploadedPhotos}
+              preparedPhotoBundle={preparedPhotoBundle}
               onAnalysisResult={(data, meta) => {
                 setAnalysisResult(data);
                 setActiveResultLabel(meta.inputLabel);
@@ -401,6 +450,14 @@ export default function Home() {
                 {t.threat.verifySeal}
               </button>
 
+              <button
+                type="button"
+                onClick={handleShareResultWhatsAppWeb}
+                className="min-h-[44px] px-5 rounded-[8px] font-medium text-sm bg-white text-[#101828] border border-[#D0D5DD] hover:border-[#98A2B3] hover:bg-[#F9FAFB] cursor-pointer transition"
+              >
+                Copy all &amp; open WhatsApp Web
+              </button>
+
               {timelineSteps.length > 0 && (
                 <button
                   type="button"
@@ -411,6 +468,24 @@ export default function Home() {
                 </button>
               )}
             </div>
+
+            {resultWaShare && (
+              <div className="border border-[#A6F4C5] rounded-[12px] bg-[#D1FADF]/40 p-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#101828]">
+                <span>
+                  {resultWaShare.copiedPhotoCount > 0
+                    ? `Copied complete report and ${resultWaShare.copiedPhotoCount} photo(s) to clipboard. Press Ctrl+V in WhatsApp Web to attach photos.`
+                    : "Copied complete report to clipboard and opened WhatsApp Web."}
+                </span>
+                <a
+                  href={resultWaShare.waUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#1D4ED8] hover:text-[#1E3A8A] underline shrink-0"
+                >
+                  Open WhatsApp Web →
+                </a>
+              </div>
+            )}
 
             {showAudioPlayer && analysisResult.audio_advisory_url && (
               <div className="border border-[#E4E7EC] rounded-[12px] bg-white p-4">

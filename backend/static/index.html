@@ -205,7 +205,7 @@
         <div id="panelImage">
           <div id="dropzone" onclick="document.getElementById('fileInput').click()"
             class="border border-dashed border-[#98A2B3] hover:bg-[#FAFAFB] rounded-[8px] py-14 px-6 text-center flex flex-col gap-3 items-center justify-center cursor-pointer transition">
-            <input type="file" id="fileInput" accept="image/*" class="hidden" onchange="handleFileSelected(event)">
+            <input type="file" id="fileInput" accept="image/*" multiple class="hidden" onchange="handleFileSelected(event)">
             <strong class="font-semibold text-[#101828] text-[15px]">Drop a suspicious screenshot or payment QR</strong>
             <span class="text-[#475467] text-[13px]">PNG, JPG or WEBP, up to 10 MB</span>
             <button type="button" onclick="event.stopPropagation(); document.getElementById('fileInput').click()"
@@ -213,10 +213,9 @@
               Choose file
             </button>
             <div id="filePreview"
-              class="hidden mt-1 px-3 py-1.5 bg-[#FAFAFB] rounded-[8px] border border-[#E4E7EC] text-xs text-[#101828] font-mono inline-flex items-center gap-2"
+              class="hidden mt-2 flex flex-wrap items-center justify-center gap-2"
               onclick="event.stopPropagation()">
-              <i data-lucide="file-check" class="w-4 h-4 text-[#027A48]"></i>
-              <span id="fileName">image.png</span>
+              <span id="fileName" class="px-3 py-1.5 bg-[#FAFAFB] rounded-[8px] border border-[#E4E7EC] text-xs text-[#101828] font-mono inline-flex items-center gap-2">image.png</span>
             </div>
           </div>
         </div>
@@ -301,14 +300,16 @@
 
         <!-- Tab 5: WhatsApp Bot Simulator -->
         <div id="panelWhatsapp" class="hidden flex flex-col gap-3 p-1">
-          <div class="flex items-center justify-between px-3.5 py-3 bg-[#FAFAFB] border border-[#E4E7EC] rounded-[8px] gap-3">
+          <div class="flex flex-wrap items-center justify-between px-3.5 py-3 bg-[#FAFAFB] border border-[#E4E7EC] rounded-[8px] gap-3">
             <div>
               <p class="font-semibold text-sm text-[#101828]">WhatsApp Bot Scam Interceptor Simulator</p>
               <p class="text-xs text-[#475467] mt-0.5">Simulate incoming WhatsApp scam messages and auto-trigger safety actions.</p>
             </div>
-            <span class="text-[11px] font-mono px-2.5 py-1 rounded-[6px] bg-white border border-[#E4E7EC] text-[#475467] hidden sm:inline-block shrink-0">
-              /api/whatsapp/webhook
-            </span>
+            <button type="button" onclick="openWhatsAppWebFromPanel()"
+              class="min-h-[38px] px-3.5 rounded-[8px] bg-white border border-[#D0D5DD] hover:border-[#98A2B3] hover:bg-[#F9FAFB] text-[#101828] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition shrink-0">
+              <i data-lucide="external-link" class="w-3.5 h-3.5 text-[#027A48]"></i>
+              <span>Open WhatsApp Web</span>
+            </button>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -333,10 +334,38 @@
 
           <textarea id="waInputText" rows="3" placeholder="Type or select a suspicious WhatsApp message..."
             class="w-full bg-white border border-[#D0D5DD] focus:border-[#1D4ED8] rounded-[8px] p-3.5 text-sm text-[#101828] placeholder-[#98A2B3] focus:outline-none transition"></textarea>
-          <button type="button" onclick="simulateWhatsAppForward()" id="btnWaSend"
-            class="w-full min-h-[44px] px-5 rounded-[8px] font-medium text-sm bg-[#1D4ED8] hover:bg-[#1E3A8A] text-white border-0 flex items-center justify-center gap-2 transition cursor-pointer">
-            <span>Simulate message</span>
-          </button>
+
+          <div class="flex flex-wrap items-center gap-2 px-3 py-2.5 bg-[#FAFAFB] border border-[#E4E7EC] rounded-[8px]">
+            <input type="file" id="waPhotoInput" accept="image/*" multiple class="hidden" onchange="handleWaPhotoSelected(event)">
+            <button type="button" onclick="document.getElementById('waPhotoInput').click()"
+              class="min-h-[34px] px-3 rounded-[6px] bg-white border border-[#D0D5DD] hover:border-[#98A2B3] text-[#101828] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition">
+              <i data-lucide="image-plus" class="w-3.5 h-3.5 text-[#475467]"></i>
+              <span>Attach photos</span>
+            </button>
+            <div id="waPhotoSummary" class="flex flex-wrap items-center gap-1.5 text-xs text-[#475467]">
+              No photos attached (any screenshots added will copy with the message)
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" onclick="simulateWhatsAppForward()" id="btnWaSend"
+              class="min-h-[44px] px-5 rounded-[8px] font-medium text-sm bg-[#1D4ED8] hover:bg-[#1E3A8A] text-white border-0 flex items-center justify-center gap-2 transition cursor-pointer">
+              <span>Simulate message</span>
+            </button>
+            <button type="button" onclick="openWhatsAppWebFromPanel()" id="btnWaOpenWeb"
+              class="min-h-[44px] px-5 rounded-[8px] font-medium text-sm bg-white text-[#101828] border border-[#D0D5DD] hover:border-[#98A2B3] hover:bg-[#F9FAFB] flex items-center justify-center gap-2 transition cursor-pointer">
+              <i data-lucide="external-link" class="w-4 h-4 text-[#027A48]"></i>
+              <span>Copy all &amp; open WhatsApp Web</span>
+            </button>
+          </div>
+
+          <div id="waShareBanner" class="hidden p-3 rounded-[8px] bg-[#D1FADF]/40 border border-[#A6F4C5] text-xs text-[#101828] flex flex-wrap items-center justify-between gap-2">
+            <span id="waShareBannerMsg"></span>
+            <a id="waShareFallbackLink" href="https://web.whatsapp.com" target="_blank" rel="noopener noreferrer"
+              class="font-semibold text-[#1D4ED8] hover:text-[#1E3A8A] underline shrink-0">
+              Open WhatsApp Web →
+            </a>
+          </div>
 
           <div id="waChatWindow"
             class="hidden rounded-[8px] bg-[#FAFAFB] border border-[#E4E7EC] p-4 space-y-3.5 max-h-[450px] overflow-y-auto">
@@ -490,10 +519,23 @@
           class="min-h-[44px] px-5 rounded-[8px] font-medium text-sm bg-white text-[#101828] border border-[#D0D5DD] hover:border-[#98A2B3] hover:bg-[#F9FAFB] cursor-pointer transition">
           Verify 65B seal
         </button>
+        <button id="btnShareWaResult" type="button" onclick="openWhatsAppWebFromResult()"
+          class="min-h-[44px] px-5 rounded-[8px] font-medium text-sm bg-white text-[#101828] border border-[#D0D5DD] hover:border-[#98A2B3] hover:bg-[#F9FAFB] cursor-pointer transition">
+          Copy all &amp; open WhatsApp Web
+        </button>
         <button id="btnToggleResultPipeline" type="button" onclick="toggleResultPipeline()"
           class="hidden min-h-[44px] px-3 text-sm font-medium text-[#475467] hover:text-[#101828] bg-transparent border-0 cursor-pointer ml-auto">
           Show verification steps
         </button>
+      </div>
+
+      <!-- Result WhatsApp Share Confirmation -->
+      <div id="resultWaBanner" class="hidden border border-[#A6F4C5] rounded-[12px] bg-[#D1FADF]/40 p-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#101828]">
+        <span id="resultWaBannerMsg"></span>
+        <a id="resultWaFallbackLink" href="https://web.whatsapp.com" target="_blank" rel="noopener noreferrer"
+          class="font-semibold text-[#1D4ED8] hover:text-[#1E3A8A] underline shrink-0">
+          Open WhatsApp Web →
+        </a>
       </div>
 
       <!-- Audio Player Card (when active) -->
@@ -625,6 +667,11 @@
                   class="text-xs px-3 py-1.5 rounded-[8px] bg-[#1D4ED8] hover:bg-[#1E3A8A] text-white font-medium shrink-0 cursor-pointer">
                   Copy
                 </button>
+                <button type="button" onclick="shareGuardianUrlWhatsApp()"
+                  class="text-xs px-3 py-1.5 rounded-[8px] bg-white border border-[#D0D5DD] hover:border-[#98A2B3] text-[#101828] font-medium inline-flex items-center gap-1 shrink-0 cursor-pointer">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5 text-[#027A48]"></i>
+                  <span>WhatsApp Web</span>
+                </button>
               </div>
             </div>
 
@@ -744,11 +791,241 @@
   <script>
     let activeTab = 'image';
     let selectedImageFile = null;
+    let selectedImageFiles = [];
+    let preparedPhotoBundle = null;
     let selectedAudioFile = null;
     let selectedApkFile = null;
     let lastRenderedPayload = null;
+    let lastResultLabel = '';
+    let lastWaBotReply = '';
     let lastEvidenceHash = null;
     let isSpeakingFallback = false;
+
+    function loadImgForCanvas(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error('Image decode failed'));
+          img.src = String(reader.result || '');
+        };
+        reader.onerror = () => reject(new Error('File read failed'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function refreshPreparedPhotos() {
+      selectedImageFile = selectedImageFiles[0] || null;
+      renderPhotoSelections();
+      if (selectedImageFiles.length === 0) {
+        preparedPhotoBundle = null;
+        return;
+      }
+      try {
+        const imgs = [];
+        for (const f of selectedImageFiles) {
+          try { imgs.push(await loadImgForCanvas(f)); } catch (e) {}
+        }
+        if (imgs.length === 0) {
+          preparedPhotoBundle = null;
+          return;
+        }
+        const maxWidth = 1080;
+        const gap = 16;
+        const scaled = imgs.map(img => {
+          const ratio = img.width > maxWidth ? maxWidth / img.width : 1;
+          return { img, width: Math.max(1, Math.round(img.width * ratio)), height: Math.max(1, Math.round(img.height * ratio)) };
+        });
+        const dataUrls = [];
+        for (const item of scaled) {
+          const c = document.createElement('canvas');
+          c.width = item.width;
+          c.height = item.height;
+          const x = c.getContext('2d');
+          if (x) {
+            x.drawImage(item.img, 0, 0, item.width, item.height);
+            dataUrls.push(c.toDataURL('image/png'));
+          }
+        }
+        const totalWidth = Math.max(...scaled.map(s => s.width));
+        const totalHeight = scaled.reduce((s, item) => s + item.height, 0) + gap * Math.max(0, scaled.length - 1);
+        const canvas = document.createElement('canvas');
+        canvas.width = totalWidth;
+        canvas.height = totalHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, totalWidth, totalHeight);
+        let y = 0;
+        for (const item of scaled) {
+          ctx.drawImage(item.img, Math.round((totalWidth - item.width) / 2), y, item.width, item.height);
+          y += item.height + gap;
+        }
+        const pngBlob = await new Promise(res => canvas.toBlob(b => res(b), 'image/png'));
+        preparedPhotoBundle = { pngBlob, dataUrls, photoCount: imgs.length };
+      } catch (e) {
+        preparedPhotoBundle = null;
+      }
+    }
+
+    function renderPhotoSelections() {
+      const preview = document.getElementById('filePreview');
+      const waSummary = document.getElementById('waPhotoSummary');
+      if (selectedImageFiles.length === 0) {
+        if (preview) preview.classList.add('hidden');
+        if (waSummary) waSummary.innerHTML = 'No photos attached (any screenshots added will copy with the message)';
+        return;
+      }
+      const chips = selectedImageFiles.map((f, idx) =>
+        `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-white border border-[#E4E7EC] text-xs font-mono text-[#101828]">` +
+        `<span class="truncate max-w-[160px]">${escapeHtml(f.name)}</span>` +
+        `<button type="button" onclick="removeSelectedPhoto(${idx}, event)" class="text-[#475467] hover:text-[#101828] cursor-pointer">&times;</button>` +
+        `</span>`
+      ).join('');
+      if (preview) {
+        preview.innerHTML = chips;
+        preview.classList.remove('hidden');
+      }
+      if (waSummary) {
+        waSummary.innerHTML = chips;
+      }
+    }
+
+    function removeSelectedPhoto(idx, evt) {
+      if (evt) evt.stopPropagation();
+      selectedImageFiles.splice(idx, 1);
+      refreshPreparedPhotos();
+    }
+
+    function buildWhatsAppWebUrl(text) {
+      const urlText = text.length > 1800 ? text.slice(0, 1780) + '...' : text;
+      const encoded = encodeURIComponent(urlText);
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+      return isMobile ? `https://wa.me/?text=${encoded}` : `https://web.whatsapp.com/send?text=${encoded}`;
+    }
+
+    function buildWhatsAppReportText({ messageText, botReply, result, label }) {
+      const lines = ['*CyberGuard AI — Scam & Evidence Report*'];
+      if (result && result.verdict) {
+        const v = result.verdict;
+        lines.push(`Verdict: *${v.severity}* (${v.risk_score}/100) — ${String(v.scam_archetype || '').replace(/_/g, ' ')}`);
+        if (v.actionable_advisory) lines.push(`Advisory: ${v.actionable_advisory}`);
+      }
+      if (label && label !== messageText) lines.push(`Item: ${label}`);
+      if (selectedImageFiles.length > 0) lines.push(`Attached Photos: ${selectedImageFiles.length} screenshot(s)`);
+      if (messageText && messageText.trim()) {
+        lines.push('', '*Message Content:*', messageText.trim());
+      } else if (result && result.evidence && result.evidence.raw_text) {
+        lines.push('', '*Extracted Message / OCR:*', result.evidence.raw_text.trim());
+      }
+      if (botReply && botReply.trim()) {
+        lines.push('', '*CyberGuard Responder:*', botReply.trim());
+      }
+      if (result && result.verdict && Array.isArray(result.verdict.reasoning) && result.verdict.reasoning.length) {
+        lines.push('', '*Evidence:*');
+        result.verdict.reasoning.forEach(r => lines.push(`- ${r}`));
+      }
+      if (result && result.verdict && Array.isArray(result.verdict.safety_checklist) && result.verdict.safety_checklist.length) {
+        lines.push('', '*Do this now:*');
+        result.verdict.safety_checklist.forEach(c => lines.push(`- ${c}`));
+      }
+      lines.push('', `Check suspicious links or screenshots: ${window.location.origin}`);
+      lines.push('Emergency Cyber Crime Helpline: Dial 1930 | https://cybercrime.gov.in');
+      return lines.join('\n');
+    }
+
+    async function copyEverythingAndOpenWhatsApp(text) {
+      const finalText = (text || '').trim() || 'Check this suspicious item with CyberGuard AI.';
+      const waUrl = buildWhatsAppWebUrl(finalText);
+      if (!preparedPhotoBundle && selectedImageFiles.length > 0) {
+        await refreshPreparedPhotos();
+      }
+      let copiedPhotoCount = 0;
+      if (navigator.clipboard) {
+        try {
+          if (preparedPhotoBundle && preparedPhotoBundle.pngBlob && typeof ClipboardItem !== 'undefined') {
+            const imgsHtml = preparedPhotoBundle.dataUrls.map(s => `<p><img src="${s}" style="max-width:640px;height:auto;" /></p>`).join('');
+            const htmlDoc = `<div><pre style="font-family:Inter,sans-serif;white-space:pre-wrap;">${escapeHtml(finalText)}</pre>${imgsHtml}</div>`;
+            try {
+              await navigator.clipboard.write([
+                new ClipboardItem({
+                  'text/plain': new Blob([finalText], { type: 'text/plain' }),
+                  'text/html': new Blob([htmlDoc], { type: 'text/html' }),
+                  'image/png': preparedPhotoBundle.pngBlob
+                })
+              ]);
+              copiedPhotoCount = preparedPhotoBundle.photoCount;
+            } catch (e1) {
+              try {
+                await navigator.clipboard.write([
+                  new ClipboardItem({
+                    'image/png': preparedPhotoBundle.pngBlob,
+                    'text/plain': new Blob([finalText], { type: 'text/plain' })
+                  })
+                ]);
+                copiedPhotoCount = preparedPhotoBundle.photoCount;
+              } catch (e2) {
+                try {
+                  await navigator.clipboard.write([new ClipboardItem({ 'image/png': preparedPhotoBundle.pngBlob })]);
+                  copiedPhotoCount = preparedPhotoBundle.photoCount;
+                } catch (e3) {
+                  await navigator.clipboard.writeText(finalText);
+                }
+              }
+            }
+          } else {
+            await navigator.clipboard.writeText(finalText);
+          }
+        } catch (err) {}
+      }
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      return { waUrl, copiedPhotoCount };
+    }
+
+    async function openWhatsAppWebFromPanel() {
+      const msg = (document.getElementById('waInputText').value || document.getElementById('textInput').value || '').trim();
+      if (!msg && selectedImageFiles.length === 0 && !lastWaBotReply) {
+        alert('Enter a message or attach photos first to copy and send on WhatsApp Web.');
+        return;
+      }
+      const fullText = buildWhatsAppReportText({
+        messageText: msg,
+        botReply: lastWaBotReply,
+        result: lastRenderedPayload
+      });
+      const outcome = await copyEverythingAndOpenWhatsApp(fullText);
+      const banner = document.getElementById('waShareBanner');
+      const msgEl = document.getElementById('waShareBannerMsg');
+      const linkEl = document.getElementById('waShareFallbackLink');
+      msgEl.innerText = outcome.copiedPhotoCount > 0
+        ? `Copied entire message and ${outcome.copiedPhotoCount} photo(s) to clipboard. Press Ctrl+V in WhatsApp Web to attach photos.`
+        : 'Copied entire message to clipboard and opened WhatsApp Web.';
+      linkEl.href = outcome.waUrl;
+      banner.classList.remove('hidden');
+    }
+
+    async function openWhatsAppWebFromResult() {
+      if (!lastRenderedPayload) return;
+      const fullText = buildWhatsAppReportText({
+        result: lastRenderedPayload,
+        label: lastResultLabel
+      });
+      const outcome = await copyEverythingAndOpenWhatsApp(fullText);
+      const banner = document.getElementById('resultWaBanner');
+      const msgEl = document.getElementById('resultWaBannerMsg');
+      const linkEl = document.getElementById('resultWaFallbackLink');
+      msgEl.innerText = outcome.copiedPhotoCount > 0
+        ? `Copied complete report and ${outcome.copiedPhotoCount} photo(s) to clipboard. Press Ctrl+V in WhatsApp Web to attach photos.`
+        : 'Copied complete report to clipboard and opened WhatsApp Web.';
+      linkEl.href = outcome.waUrl;
+      banner.classList.remove('hidden');
+    }
+
+    function shareGuardianUrlWhatsApp() {
+      const val = document.getElementById('gShareUrlInput').value;
+      const txt = `Open this CyberGuard AI Guardian Protection link to receive instant scam alerts: ${val}`;
+      copyEverythingAndOpenWhatsApp(txt);
+    }
 
     function navigateToScan() {
       stopAudioAdvice();
@@ -839,6 +1116,7 @@
 
         document.getElementById('waUserBubbleText').innerText = text;
         document.getElementById('waBotBubbleText').innerText = data.whatsapp_rendered_reply;
+        lastWaBotReply = data.whatsapp_rendered_reply || '';
         document.getElementById('waChatWindow').classList.remove('hidden');
 
         if (data.verdict) {
@@ -870,9 +1148,15 @@
 
     function handleFileSelected(e) {
       if (e.target.files.length > 0) {
-        selectedImageFile = e.target.files[0];
-        document.getElementById('fileName').innerText = selectedImageFile.name;
-        document.getElementById('filePreview').classList.remove('hidden');
+        selectedImageFiles = Array.from(e.target.files);
+        refreshPreparedPhotos();
+      }
+    }
+
+    function handleWaPhotoSelected(e) {
+      if (e.target.files.length > 0) {
+        selectedImageFiles = selectedImageFiles.concat(Array.from(e.target.files));
+        refreshPreparedPhotos();
       }
     }
 
@@ -1110,11 +1394,13 @@
 
     function renderResults(data, label, switchToResultScreen) {
       lastRenderedPayload = data;
+      lastResultLabel = label || '';
       const { verdict, evidence, report_pdf_url, steps } = data;
       lastEvidenceHash = verdict.evidence_sha256_hash || null;
       stopAudioAdvice();
       document.getElementById('sealResultCard').classList.add('hidden');
       document.getElementById('resultPipelineSection').classList.add('hidden');
+      document.getElementById('resultWaBanner').classList.add('hidden');
 
       const crumb = document.getElementById('resultBreadcrumb');
       crumb.innerText = label ? `Scan result · ${label}` : 'Scan result';
@@ -1755,11 +2041,10 @@
       dz.addEventListener('drop', function (e) {
         e.preventDefault();
         dz.classList.remove('border-[#1D4ED8]', 'bg-blue-50/40');
-        const files = e.dataTransfer?.files;
-        if (files && files.length > 0) {
-          selectedImageFile = files[0];
-          document.getElementById('fileName').innerText = selectedImageFile.name;
-          document.getElementById('filePreview').classList.remove('hidden');
+        const files = Array.from(e.dataTransfer?.files || []).filter(f => f.type.startsWith('image/'));
+        if (files.length > 0) {
+          selectedImageFiles = selectedImageFiles.concat(files);
+          refreshPreparedPhotos();
         }
       });
     })();
