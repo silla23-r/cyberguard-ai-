@@ -898,9 +898,13 @@
     }
 
     function buildWhatsAppWebUrl(text) {
-      const urlText = text.length > 1800 ? text.slice(0, 1780) + '...' : text;
-      const encoded = encodeURIComponent(urlText);
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+      const clean = String(text || '').trim();
+      if (!clean) {
+        return isMobile ? 'https://wa.me/' : 'https://web.whatsapp.com/';
+      }
+      const urlText = clean.length > 1800 ? clean.slice(0, 1780) + '...' : clean;
+      const encoded = encodeURIComponent(urlText);
       return isMobile ? `https://wa.me/?text=${encoded}` : `https://web.whatsapp.com/send?text=${encoded}`;
     }
 
@@ -935,71 +939,77 @@
     }
 
     async function copyEverythingAndOpenWhatsApp(text) {
-      const finalText = (text || '').trim() || 'Check this suspicious item with CyberGuard AI.';
+      const finalText = String(text || '').trim();
       const waUrl = buildWhatsAppWebUrl(finalText);
       if (!preparedPhotoBundle && selectedImageFiles.length > 0) {
         await refreshPreparedPhotos();
       }
       let copiedPhotoCount = 0;
-      if (navigator.clipboard) {
+      let copiedText = false;
+      if ((finalText || preparedPhotoBundle?.pngBlob) && navigator.clipboard) {
         try {
           if (preparedPhotoBundle && preparedPhotoBundle.pngBlob && typeof ClipboardItem !== 'undefined') {
             const imgsHtml = preparedPhotoBundle.dataUrls.map(s => `<p><img src="${s}" style="max-width:640px;height:auto;" /></p>`).join('');
-            const htmlDoc = `<div><pre style="font-family:Inter,sans-serif;white-space:pre-wrap;">${escapeHtml(finalText)}</pre>${imgsHtml}</div>`;
+            const htmlDoc = `<div>${finalText ? `<pre style="font-family:Inter,sans-serif;white-space:pre-wrap;">${escapeHtml(finalText)}</pre>` : ''}${imgsHtml}</div>`;
             try {
-              await navigator.clipboard.write([
-                new ClipboardItem({
-                  'text/plain': new Blob([finalText], { type: 'text/plain' }),
-                  'text/html': new Blob([htmlDoc], { type: 'text/html' }),
-                  'image/png': preparedPhotoBundle.pngBlob
-                })
-              ]);
+              const items = {
+                'text/html': new Blob([htmlDoc], { type: 'text/html' }),
+                'image/png': preparedPhotoBundle.pngBlob
+              };
+              if (finalText) items['text/plain'] = new Blob([finalText], { type: 'text/plain' });
+              await navigator.clipboard.write([new ClipboardItem(items)]);
+              copiedText = Boolean(finalText);
               copiedPhotoCount = preparedPhotoBundle.photoCount;
             } catch (e1) {
               try {
-                await navigator.clipboard.write([
-                  new ClipboardItem({
-                    'image/png': preparedPhotoBundle.pngBlob,
-                    'text/plain': new Blob([finalText], { type: 'text/plain' })
-                  })
-                ]);
+                const fb = { 'image/png': preparedPhotoBundle.pngBlob };
+                if (finalText) fb['text/plain'] = new Blob([finalText], { type: 'text/plain' });
+                await navigator.clipboard.write([new ClipboardItem(fb)]);
+                copiedText = Boolean(finalText);
                 copiedPhotoCount = preparedPhotoBundle.photoCount;
               } catch (e2) {
                 try {
                   await navigator.clipboard.write([new ClipboardItem({ 'image/png': preparedPhotoBundle.pngBlob })]);
                   copiedPhotoCount = preparedPhotoBundle.photoCount;
+                  copiedText = Boolean(finalText);
                 } catch (e3) {
-                  await navigator.clipboard.writeText(finalText);
+                  if (finalText) {
+                    await navigator.clipboard.writeText(finalText);
+                    copiedText = true;
+                  }
                 }
               }
             }
-          } else {
+          } else if (finalText) {
             await navigator.clipboard.writeText(finalText);
+            copiedText = true;
           }
         } catch (err) {}
       }
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
-      return { waUrl, copiedPhotoCount };
+      const win = window.open(waUrl, '_blank', 'noopener,noreferrer');
+      if (!win) {
+        window.location.href = waUrl;
+      }
+      return { waUrl, copiedPhotoCount, copiedText };
     }
 
     async function openWhatsAppWebFromPanel() {
       const msg = (document.getElementById('waInputText').value || document.getElementById('textInput').value || '').trim();
-      if (!msg && selectedImageFiles.length === 0 && !lastWaBotReply) {
-        alert('Enter a message or attach photos first to copy and send on WhatsApp Web.');
-        return;
-      }
-      const fullText = buildWhatsAppReportText({
-        messageText: msg,
-        botReply: lastWaBotReply,
-        result: lastRenderedPayload
-      });
+      const hasContent = Boolean(msg || selectedImageFiles.length > 0 || lastWaBotReply);
+      const fullText = hasContent
+        ? buildWhatsAppReportText({
+            messageText: msg,
+            botReply: lastWaBotReply,
+            result: lastRenderedPayload
+          })
+        : '';
       const outcome = await copyEverythingAndOpenWhatsApp(fullText);
       const banner = document.getElementById('waShareBanner');
       const msgEl = document.getElementById('waShareBannerMsg');
       const linkEl = document.getElementById('waShareFallbackLink');
       msgEl.innerText = outcome.copiedPhotoCount > 0
         ? `Copied entire message and ${outcome.copiedPhotoCount} photo(s) to clipboard. Press Ctrl+V in WhatsApp Web to attach photos.`
-        : 'Copied entire message to clipboard and opened WhatsApp Web.';
+        : (outcome.copiedText ? 'Copied entire message to clipboard and redirected to WhatsApp Web.' : 'Opened WhatsApp Web directly.');
       linkEl.href = outcome.waUrl;
       banner.classList.remove('hidden');
     }
@@ -2048,6 +2058,21 @@
         }
       });
     })();
+
+    document.addEventListener('paste', function (e) {
+      const items = Array.from(e.clipboardData?.items || []);
+      const pastedImages = [];
+      for (const item of items) {
+        if (item.kind === 'file' && item.type.startsWith('image/')) {
+          const f = item.getAsFile();
+          if (f) pastedImages.push(f);
+        }
+      }
+      if (pastedImages.length > 0) {
+        selectedImageFiles = selectedImageFiles.concat(pastedImages);
+        refreshPreparedPhotos();
+      }
+    });
 
     renderHistory();
     lucide.createIcons();

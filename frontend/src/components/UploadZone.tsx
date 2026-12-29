@@ -286,21 +286,20 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
 
   const handleOpenWhatsAppWeb = async () => {
     const messageBody = waInput.trim() || waChat?.userText || textInput.trim();
-    if (!messageBody && imageFiles.length === 0 && !waChat) {
-      alert("Enter a message or attach photos first to copy and send on WhatsApp Web.");
-      return;
-    }
+    const hasContent = Boolean(messageBody || imageFiles.length > 0 || waChat);
 
     setWaSharing(true);
     try {
       const appUrl = typeof window !== "undefined" ? window.location.origin : undefined;
-      const fullText = buildWhatsAppScanMessage({
-        messageText: messageBody,
-        botReply: waChat?.botReply,
-        result: waChat?.result || null,
-        photoCount: imageFiles.length,
-        appUrl,
-      });
+      const fullText = hasContent
+        ? buildWhatsAppScanMessage({
+            messageText: messageBody,
+            botReply: waChat?.botReply,
+            result: waChat?.result || null,
+            photoCount: imageFiles.length,
+            appUrl,
+          })
+        : "";
 
       const outcome = await copyEverythingAndOpenWhatsApp({
         text: fullText,
@@ -310,6 +309,20 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
       setWaShareFeedback(outcome);
     } finally {
       setWaSharing(false);
+    }
+  };
+
+  const handlePaste = (e: React.ClipboardEvent<HTMLElement>) => {
+    const items = Array.from(e.clipboardData?.items || []);
+    const pastedImages: File[] = [];
+    for (const item of items) {
+      if (item.kind === "file" && item.type.startsWith("image/")) {
+        const f = item.getAsFile();
+        if (f) pastedImages.push(f);
+      }
+    }
+    if (pastedImages.length > 0) {
+      updateImageFiles([...imageFiles, ...pastedImages]);
     }
   };
 
@@ -323,6 +336,7 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
   return (
     <section
       id="scan-section"
+      onPaste={handlePaste}
       className="border border-[#E4E7EC] rounded-[12px] bg-white p-3 flex flex-col gap-3 shadow-[0_12px_32px_rgba(16,24,40,0.06)]"
     >
       {/* Tab Pills */}
@@ -713,7 +727,9 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
               <span>
                 {waShareFeedback.copiedPhotoCount > 0
                   ? `Copied entire message and ${waShareFeedback.copiedPhotoCount} photo(s) to clipboard. Press Ctrl+V in WhatsApp Web to attach photos.`
-                  : "Copied entire message to clipboard and opened WhatsApp Web."}
+                  : waShareFeedback.copiedText
+                  ? "Copied entire message to clipboard and redirected to WhatsApp Web."
+                  : "Opened WhatsApp Web directly."}
               </span>
               <a
                 href={waShareFeedback.waUrl}

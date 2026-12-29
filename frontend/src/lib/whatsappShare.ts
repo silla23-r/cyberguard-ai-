@@ -190,18 +190,20 @@ export function buildWhatsAppScanMessage(options: {
   return lines.join("\n");
 }
 
-export function buildWhatsAppWebUrl(text: string): string {
-  // Trim URL query payload under ~1800 chars to avoid URL length errors; full text stays on clipboard.
-  const urlText = text.length > 1800 ? `${text.slice(0, 1780)}...` : text;
-  const encoded = encodeURIComponent(urlText);
+export function buildWhatsAppWebUrl(text?: string): string {
   const isMobile =
     typeof navigator !== "undefined" &&
     /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
 
-  if (isMobile) {
-    return `https://wa.me/?text=${encoded}`;
+  const clean = (text || "").trim();
+  if (!clean) {
+    return isMobile ? "https://wa.me/" : "https://web.whatsapp.com/";
   }
-  return `https://web.whatsapp.com/send?text=${encoded}`;
+
+  // Trim URL query payload under ~1800 chars to avoid URL length errors; full text stays on clipboard.
+  const urlText = clean.length > 1800 ? `${clean.slice(0, 1780)}...` : clean;
+  const encoded = encodeURIComponent(urlText);
+  return isMobile ? `https://wa.me/?text=${encoded}` : `https://web.whatsapp.com/send?text=${encoded}`;
 }
 
 export interface WhatsAppShareOutcome {
@@ -216,12 +218,13 @@ export interface WhatsAppShareOutcome {
  * and opens WhatsApp Web with pre-filled text so pasting in chat attaches photos cleanly.
  */
 export async function copyEverythingAndOpenWhatsApp(options: {
-  text: string;
+  text?: string;
   photos?: File[];
   preparedBundle?: PreparedPhotoBundle | null;
+  redirectSameTabIfBlocked?: boolean;
 }): Promise<WhatsAppShareOutcome> {
-  const { text, photos = [], preparedBundle } = options;
-  const finalText = text.trim() || "Check this suspicious item with CyberGuard AI.";
+  const { text = "", photos = [], preparedBundle, redirectSameTabIfBlocked = true } = options;
+  const finalText = text.trim();
   const waUrl = buildWhatsAppWebUrl(finalText);
 
   const bundle =
@@ -232,7 +235,7 @@ export async function copyEverythingAndOpenWhatsApp(options: {
   let copiedText = false;
   let copiedPhotoCount = 0;
 
-  if (typeof navigator !== "undefined" && navigator.clipboard) {
+  if ((finalText || bundle.pngBlob) && typeof navigator !== "undefined" && navigator.clipboard) {
     try {
       if (bundle.pngBlob && typeof ClipboardItem !== "undefined") {
         const htmlImgs = bundle.dataUrls
@@ -241,52 +244,47 @@ export async function copyEverythingAndOpenWhatsApp(options: {
               `<p><img src="${src}" alt="Attached evidence" style="max-width:640px;height:auto;" /></p>`
           )
           .join("");
-        const htmlDoc = `<div><pre style="font-family:Inter,sans-serif;white-space:pre-wrap;">${escapeHtml(
-          finalText
-        )}</pre>${htmlImgs}</div>`;
+        const htmlDoc = `<div>${finalText ? `<pre style="font-family:Inter,sans-serif;white-space:pre-wrap;">${escapeHtml(finalText)}</pre>` : ""}${htmlImgs}</div>`;
 
         try {
-          await navigator.clipboard.write([
-            new ClipboardItem({
-              "text/plain": new Blob([finalText], { type: "text/plain" }),
-              "text/html": new Blob([htmlDoc], { type: "text/html" }),
-              "image/png": bundle.pngBlob,
-            }),
-          ]);
-          copiedText = true;
+          const items: Record<string, Blob> = {
+            "text/html": new Blob([htmlDoc], { type: "text/html" }),
+            "image/png": bundle.pngBlob,
+          };
+          if (finalText) {
+            items["text/plain"] = new Blob([finalText], { type: "text/plain" });
+          }
+          await navigator.clipboard.write([new ClipboardItem(items)]);
+          copiedText = Boolean(finalText);
           copiedPhotoCount = bundle.photoCount;
         } catch {
-          // Some browsers only permit image/png + text/plain or single image/png in ClipboardItem
           try {
-            await navigator.clipboard.write([
-              new ClipboardItem({
-                "image/png": bundle.pngBlob,
-                "text/plain": new Blob([finalText], { type: "text/plain" }),
-              }),
-            ]);
-            copiedText = true;
+            const fallbackItems: Record<string, Blob> = { "image/png": bundle.pngBlob };
+            if (finalText) {
+              fallbackItems["text/plain"] = new Blob([finalText], { type: "text/plain" });
+            }
+            await navigator.clipboard.write([new ClipboardItem(fallbackItems)]);
+            copiedText = Boolean(finalText);
             copiedPhotoCount = bundle.photoCount;
           } catch {
             try {
-              await navigator.clipboard.write([
-                new ClipboardItem({
-                  "image/png": bundle.pngBlob,
-                }),
-              ]);
+              await navigator.clipboard.write([new ClipboardItem({ "image/png": bundle.pngBlob })]);
               copiedPhotoCount = bundle.photoCount;
-              copiedText = true; // Text is also pre-filled directly inside waUrl
+              copiedText = Boolean(finalText);
             } catch {
-              await navigator.clipboard.writeText(finalText);
-              copiedText = true;
+              if (finalText) {
+                await navigator.clipboard.writeText(finalText);
+                copiedText = true;
+              }
             }
           }
         }
-      } else {
+      } else if (finalText) {
         await navigator.clipboard.writeText(finalText);
         copiedText = true;
       }
     } catch {
-      // Clipboard denied by browser policy; waUrl still carries pre-filled message text
+      // Clipboard denied by browser policy; waUrl still opens WhatsApp directly
     }
   }
 
@@ -294,6 +292,9 @@ export async function copyEverythingAndOpenWhatsApp(options: {
   if (typeof window !== "undefined") {
     const win = window.open(waUrl, "_blank", "noopener,noreferrer");
     popupOpened = Boolean(win);
+    if (!win && redirectSameTabIfBlocked) {
+      window.location.href = waUrl;
+    }
   }
 
   return {
