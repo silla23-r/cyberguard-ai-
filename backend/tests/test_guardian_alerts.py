@@ -20,16 +20,27 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from api.guardian_routes import (
+    ApproveInviteRequest,
+    BulkAddMembersRequest,
+    ContactMemberInput,
     PairRequest,
     PairVerifyRequest,
     PauseToggleRequest,
+    UpdateMemberRequest,
+    approve_invite_link,
+    bulk_add_family_members,
+    delete_family_member,
+    get_family_members,
     get_pairing_status,
     get_recent_alerts,
+    patch_family_member,
+    preview_invite_link,
     request_guardian_pair,
     toggle_guardian_pause,
     unlink_guardian,
     verify_guardian_pair,
 )
+from fastapi import HTTPException
 from config import settings
 from models.schemas import (
     ApkInspectionResult,
@@ -45,12 +56,17 @@ from services.guardian_notifier import (
     should_dispatch_guardian_alert,
 )
 from services.guardian_store import (
+    approve_invite_token,
     create_pairing_otp,
     get_active_guardian,
     list_guardian_alerts,
+    list_member_subscriptions,
+    normalize_phone_e164,
     revoke_guardian,
     save_guardian_push_subscription,
+    save_member_push_subscription,
     set_guardian_paused,
+    upsert_guardian_member,
     verify_pairing_otp,
 )
 
@@ -293,13 +309,15 @@ def test_twilio_sms_number_diagnostic_when_unset(monkeypatch):
 
 def test_guardian_routes_consent_lifecycle(isolated_guardian_db, monkeypatch):
     async def _noop_twilio(*args, **kwargs):
-        return False
+        return False, "not configured"
 
-    monkeypatch.setattr("api.guardian_routes.send_twilio_message", _noop_twilio)
+    monkeypatch.setattr("api.guardian_routes.send_twilio_message_with_status", _noop_twilio)
     monkeypatch.setattr(settings, "ENVIRONMENT", "production")
+    monkeypatch.setattr(settings, "GUARDIAN_DEV_OTP_PREVIEW", True)
     monkeypatch.setattr(settings, "TWILIO_ACCOUNT_SID", "")
     dev_id = "DEV-ROUTE-01"
 
+    # In production, OTP preview MUST NOT be leaked even if GUARDIAN_DEV_OTP_PREVIEW=True
     req_res = _run_coro_sync(
         request_guardian_pair(
             PairRequest(
@@ -313,7 +331,21 @@ def test_guardian_routes_consent_lifecycle(isolated_guardian_db, monkeypatch):
     assert req_res["status"] == "otp_issued"
     assert req_res["delivered_via_twilio"] is False
     assert "not configured" in req_res["delivery_reason"]
-    otp = req_res["demo_otp_preview"]
+    assert "demo_otp_preview" not in req_res
+
+    # In explicit dev mode with GUARDIAN_DEV_OTP_PREVIEW=True, preview IS included
+    monkeypatch.setattr(settings, "ENVIRONMENT", "development")
+    req_dev = _run_coro_sync(
+        request_guardian_pair(
+            PairRequest(
+                device_id=dev_id,
+                guardian_phone="+919876543210",
+                protected_label="Mom",
+                share_raw_context=True,
+            )
+        )
+    )
+    otp = req_dev["demo_otp_preview"]
 
     ver_res = _run_coro_sync(verify_guardian_pair(PairVerifyRequest(device_id=dev_id, otp_code=otp)))
     assert ver_res["status"] == "paired"
@@ -332,3 +364,157 @@ def test_guardian_routes_consent_lifecycle(isolated_guardian_db, monkeypatch):
     assert rev_res["status"] == "revoked"
     st_after = _run_coro_sync(get_pairing_status(dev_id))
     assert st_after["paired"] is False
+
+
+def test_family_circle_bulk_contacts_auth_and_qr_approval(isolated_guardian_db, monkeypatch):
+    dev_id = "DEV-CIRCLE-01"
+
+    # Phone normalization
+    assert normalize_phone_e164("98765 43210") == "+919876543210"
+    assert normalize_phone_e164("09876543210") == "+919876543210"
+    assert normalize_phone_e164("+1 (415) 523-8886") == "+14155238886"
+    assert normalize_phone_e164("bad-phone") == ""
+
+    # Bulk add 3 contacts from phonebook
+    res = _run_coro_sync(
+        bulk_add_family_members(
+            BulkAddMembersRequest(
+                device_id=dev_id,
+                protected_label="Mom",
+                protected_phone="9111122222",
+                share_raw_context=True,
+                send_otp=False,
+                contacts=[
+                    ContactMemberInput(name="Rohan", phone="98765 43210", relation="Son", alert_threshold="CAUTION"),
+                    ContactMemberInput(name="Priya", phone="+919876543211", relation="Daughter", alert_threshold="DANGER"),
+                    ContactMemberInput(name="Dad", phone="09876543212", relation="Spouse", alert_threshold="CAUTION"),
+                ],
+            )
+        )
+    )
+    owner_token = res["owner_token"]
+    assert owner_token.startswith("own_")
+    assert len(res["added"]) == 3
+
+    # Listing members without owner_token must fail with 401
+    with pytest.raises(HTTPException) as exc:
+        _run_coro_sync(get_family_members(dev_id, x_owner_token="wrong"))
+    assert exc.value.status_code == 401
+
+    # Listing with valid owner_token returns all 3
+    circle = _run_coro_sync(get_family_members(dev_id, x_owner_token=owner_token))
+    assert circle["total_count"] == 3
+    assert circle["active_count"] == 0
+
+    # Approve first member (Rohan) via QR invite token + attach two push subscriptions (phone + laptop)
+    rohan_tok = res["added"][0]["pair_token"]
+    preview = _run_coro_sync(preview_invite_link(rohan_tok))
+    assert preview["member_name"] == "Rohan"
+    assert preview["expired"] is False
+
+    app1 = _run_coro_sync(
+        approve_invite_link(
+            rohan_tok,
+            ApproveInviteRequest(subscription={"endpoint": "https://push.example/rohan-phone", "keys": {"p256dh": "a", "auth": "b"}}),
+        )
+    )
+    assert app1["status"] == "active"
+    assert app1["push_enabled"] is True
+    rohan_id = app1["member_id"]
+    rohan_gtok = app1["guardian_token"]
+
+    # Adding second push device for Rohan does NOT overwrite the first
+    assert save_member_push_subscription(
+        rohan_id,
+        dev_id,
+        {"endpoint": "https://push.example/rohan-laptop", "keys": {"p256dh": "c", "auth": "d"}},
+    ) is True
+    assert len(list_member_subscriptions(rohan_id)) == 2
+
+    # Approve Priya (DANGER only)
+    priya_tok = res["added"][1]["pair_token"]
+    app2 = _run_coro_sync(approve_invite_link(priya_tok, ApproveInviteRequest()))
+    assert app2["status"] == "active"
+
+    # Guardian token can read alerts, but CANNOT delete members (owner only)
+    alerts = _run_coro_sync(get_recent_alerts(dev_id, x_guardian_token=rohan_gtok))
+    assert alerts["alerts"] == []
+    with pytest.raises(HTTPException) as exc2:
+        _run_coro_sync(delete_family_member(rohan_id, x_owner_token=rohan_gtok))
+    assert exc2.value.status_code == 401
+
+    # CAUTION alert fans out ONLY to Rohan (CAUTION+), NOT Priya (DANGER only), and prunes 410 subscription
+    push_calls = []
+
+    async def _fake_push_status(sub_json, payload, is_critical):
+        ep = json.loads(sub_json)["endpoint"]
+        push_calls.append(ep)
+        if ep.endswith("rohan-laptop"):
+            return False, 410  # Expired subscription -> must be pruned!
+        return True, 201
+
+    async def _fake_twilio(to_number, body, use_whatsapp=True):
+        return False
+
+    monkeypatch.setattr("services.guardian_notifier._send_web_push_with_status", _fake_push_status)
+    monkeypatch.setattr("services.guardian_notifier.send_twilio_message", _fake_twilio)
+
+    caution_ev = ForensicEvidence(upi_vpas=["scam@okaxis"])
+    caution_verdict = RiskVerdict(
+        risk_score=45,
+        severity="CAUTION",
+        confidence=0.9,
+        scam_archetype=ScamArchetype.UNKNOWN_SUSPICIOUS,
+        actionable_advisory="Be careful",
+    )
+    alert = _run_coro_sync(
+        dispatch_guardian_alert(
+            device_id=dev_id,
+            session_id="CG-MULTI-1",
+            raw_unredacted_text="Pay Rs 5000 to scam@okaxis",
+            evidence=caution_ev,
+            verdict=caution_verdict,
+            coercion=CoercionAnalysis(coercion_score=30),
+        )
+    )
+    assert alert is not None
+    assert len(alert["member_results"]) == 1
+    assert alert["member_results"][0]["name"] == "Rohan"
+    assert alert["member_results"][0]["pruned_subscriptions"] == 1
+    # Dead laptop subscription was automatically deleted
+    assert len(list_member_subscriptions(rohan_id)) == 1
+
+    # DANGER alert reaches BOTH Rohan and Priya
+    danger_verdict = RiskVerdict(
+        risk_score=95,
+        severity="DANGER",
+        confidence=0.98,
+        scam_archetype=ScamArchetype.APK_TROJAN_MALWARE,
+        actionable_advisory="Do not install",
+    )
+    alert2 = _run_coro_sync(
+        dispatch_guardian_alert(
+            device_id=dev_id,
+            session_id="CG-MULTI-2",
+            raw_unredacted_text="Install KYC.apk immediately",
+            evidence=ForensicEvidence(apk_analysis=ApkInspectionResult(is_valid_apk=True, filename="KYC.apk", sms_interception_risk=True)),
+            verdict=danger_verdict,
+            coercion=CoercionAnalysis(coercion_score=60),
+        )
+    )
+    assert alert2 is not None
+    names = {mr["name"] for mr in alert2["member_results"]}
+    assert names == {"Rohan", "Priya"}
+
+    # Owner can pause & remove a single member without affecting others
+    upd = _run_coro_sync(
+        patch_family_member(rohan_id, UpdateMemberRequest(status="paused", alert_threshold="DANGER"), x_owner_token=owner_token)
+    )
+    assert upd["status"] == "paused"
+    assert upd["alert_threshold"] == "DANGER"
+
+    rem = _run_coro_sync(delete_family_member(rohan_id, x_owner_token=owner_token))
+    assert rem["status"] == "removed"
+    circle_after = _run_coro_sync(get_family_members(dev_id, x_owner_token=owner_token))
+    assert circle_after["total_count"] == 2
+

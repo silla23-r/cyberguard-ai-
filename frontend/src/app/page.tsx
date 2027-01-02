@@ -58,6 +58,7 @@ export default function Home() {
   const [guardianOpen, setGuardianOpen] = useState(false);
   const [guardianInitialTab, setGuardianInitialTab] = useState<"protect" | "guardian">("protect");
   const [guardianTargetDevice, setGuardianTargetDevice] = useState("");
+  const [guardianPairToken, setGuardianPairToken] = useState("");
   const [guardianStatus, setGuardianStatus] = useState<GuardianStatusResponse>({ paired: false });
 
   const t = getTranslation(currentLang);
@@ -96,10 +97,15 @@ export default function Home() {
         .catch(() => {});
     }
 
-    // If opened from a Guardian push notification or share link (?guardian_device=DEV-XXX)
+    // If opened from a Family Circle QR / invite link (?pair=TOKEN) or push notification (?guardian_device=DEV-XXX)
     const params = new URLSearchParams(window.location.search);
+    const pairTok = params.get("pair");
     const linkedDevice = params.get("guardian_device");
-    if (linkedDevice) {
+    if (pairTok) {
+      setGuardianPairToken(pairTok);
+      setGuardianInitialTab("guardian");
+      setGuardianOpen(true);
+    } else if (linkedDevice) {
       setGuardianTargetDevice(linkedDevice);
       setGuardianInitialTab("guardian");
       setGuardianOpen(true);
@@ -533,9 +539,13 @@ export default function Home() {
 
       <GuardianModal
         isOpen={guardianOpen}
-        onClose={() => setGuardianOpen(false)}
+        onClose={() => {
+          setGuardianOpen(false);
+          setGuardianPairToken("");
+        }}
         initialTab={guardianInitialTab}
         initialTargetDeviceId={guardianTargetDevice}
+        initialPairToken={guardianPairToken}
         onStatusChange={setGuardianStatus}
       />
 

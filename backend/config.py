@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     VAPID_PUBLIC_KEY: str = ""
     VAPID_PRIVATE_KEY: str = ""
     VAPID_CLAIM_EMAIL: str = "mailto:security@cyberguard-ai.local"
+    FRONTEND_PUBLIC_URL: str = ""
+    GUARDIAN_DEV_OTP_PREVIEW: bool = False
     DATA_DIR: Path = BASE_DIR / "data"
     GUARDIAN_DB_PATH: Path = BASE_DIR / "data" / "guardian.db"
 

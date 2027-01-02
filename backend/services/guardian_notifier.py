@@ -25,7 +25,9 @@ from api.websocket import ws_manager
 from config import settings
 from models.schemas import CoercionAnalysis, ForensicEvidence, RiskVerdict, ScamArchetype
 from services.guardian_store import (
-    get_active_guardian,
+    delete_push_subscription_by_id,
+    get_active_members_with_subscriptions,
+    get_protected_device,
     is_in_cooldown,
     record_guardian_alert,
 )
@@ -248,9 +250,11 @@ def should_dispatch_guardian_alert(
     return False, False
 
 
-async def _send_web_push(subscription_json: str, payload: Dict[str, Any], is_critical: bool) -> bool:
+async def _send_web_push_with_status(
+    subscription_json: str, payload: Dict[str, Any], is_critical: bool
+) -> Tuple[bool, Optional[int]]:
     if not subscription_json:
-        return False
+        return False, None
     try:
         sub = json.loads(subscription_json)
         body, headers = encrypt_web_push_payload(
@@ -261,12 +265,17 @@ async def _send_web_push(subscription_json: str, payload: Dict[str, Any], is_cri
         async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=4)) as session:
             async with session.post(sub["endpoint"], data=body, headers=headers) as resp:
                 if 200 <= resp.status < 300:
-                    return True
+                    return True, resp.status
                 logger.warning(f"Push service responded with status {resp.status}")
-                return False
+                return False, resp.status
     except Exception as exc:
         logger.warning(f"VAPID Web Push delivery failed: {exc}")
-        return False
+        return False, None
+
+
+async def _send_web_push(subscription_json: str, payload: Dict[str, Any], is_critical: bool) -> bool:
+    ok, _ = await _send_web_push_with_status(subscription_json, payload, is_critical)
+    return ok
 
 
 async def send_twilio_message_with_status(
@@ -312,6 +321,84 @@ async def send_twilio_message(to_number: str, body: str, use_whatsapp: bool = Tr
     return ok
 
 
+async def _fan_out_to_members(
+    device: Dict[str, Any],
+    members: List[Dict[str, Any]],
+    payload: Dict[str, Any],
+    is_critical: bool,
+    msg_body: str,
+) -> Tuple[List[str], List[Dict[str, Any]]]:
+    """
+    Fans out an alert across WebSocket, every member's Web Push subscriptions (pruning 404/410),
+    and per-member Twilio WhatsApp -> SMS fallback when critical or push fails.
+    """
+    device_id = device["device_id"]
+    channels_used: List[str] = ["guardian_inbox"]
+    member_results: List[Dict[str, Any]] = []
+
+    # Tier 0: Instant WebSocket stream to any active Guardian tab
+    try:
+        await ws_manager.broadcast_step(f"guardian:{device_id}", {"type": "guardian_alert", "alert": payload})
+        channels_used.append("websocket_live")
+    except Exception:
+        pass
+
+    any_push_ok = False
+    any_wa_ok = False
+    any_sms_ok = False
+
+    for member in members:
+        m_channels: List[str] = []
+        member_push_ok = False
+        pruned = 0
+
+        for sub in member.get("subscriptions") or []:
+            ok, status_code = await _send_web_push_with_status(
+                sub.get("subscription_json", ""), payload, is_critical
+            )
+            if ok:
+                member_push_ok = True
+                any_push_ok = True
+            elif status_code in (404, 410) and sub.get("sub_id"):
+                delete_push_subscription_by_id(sub["sub_id"])
+                pruned += 1
+                logger.info(f"Pruned expired push subscription {sub['sub_id']} (HTTP {status_code})")
+
+        if member_push_ok:
+            m_channels.append("web_push")
+
+        # Tier 2 / 3: Escalate to Twilio WhatsApp -> SMS on CRITICAL/DANGER or if Web Push failed
+        if is_critical or not member_push_ok:
+            wa_ok = await send_twilio_message(member["phone"], msg_body, use_whatsapp=True)
+            if wa_ok:
+                m_channels.append("twilio_whatsapp")
+                any_wa_ok = True
+            else:
+                sms_ok = await send_twilio_message(member["phone"], msg_body, use_whatsapp=False)
+                if sms_ok:
+                    m_channels.append("twilio_sms")
+                    any_sms_ok = True
+
+        member_results.append(
+            {
+                "member_id": member["member_id"],
+                "name": member["name"],
+                "relation": member.get("relation", "Family"),
+                "channels": m_channels or ["guardian_inbox"],
+                "pruned_subscriptions": pruned,
+            }
+        )
+
+    if any_push_ok:
+        channels_used.append("web_push")
+    if any_wa_ok:
+        channels_used.append("twilio_whatsapp")
+    if any_sms_ok:
+        channels_used.append("twilio_sms")
+
+    return channels_used, member_results
+
+
 async def dispatch_guardian_alert(
     device_id: Optional[str],
     session_id: str,
@@ -323,13 +410,17 @@ async def dispatch_guardian_alert(
     report_pdf_url: Optional[str] = None,
 ) -> Optional[Dict[str, Any]]:
     """
-    Evaluates alert policy and fans out notifications across WebSocket, Web Push, and Twilio fallback.
+    Evaluates alert policy and fans out notifications across ALL eligible active Family Circle members.
     """
     if not device_id:
         return None
 
-    guardian = get_active_guardian(device_id)
-    if not guardian:
+    device = get_protected_device(device_id)
+    if not device or device.get("is_paused"):
+        return None
+
+    members = get_active_members_with_subscriptions(device_id, severity=verdict.severity)
+    if not members:
         return None
 
     should_send, is_critical = should_dispatch_guardian_alert(device_id, evidence, verdict, coercion)
@@ -344,7 +435,7 @@ async def dispatch_guardian_alert(
     )
     context_text = (
         (raw_unredacted_text or evidence.raw_text or "[Media scan triggered alert]")[:500]
-        if guardian.get("share_raw_context")
+        if device.get("share_raw_context")
         else "[Raw context hidden by protected user privacy preference]"
     )
 
@@ -353,9 +444,9 @@ async def dispatch_guardian_alert(
         "device_id": device_id,
         "session_id": session_id,
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "protected_user_label": guardian["protected_label"],
-        "protected_phone": guardian.get("protected_phone", ""),
-        "guardian_name": guardian.get("guardian_name", "Family Guardian"),
+        "protected_user_label": device["protected_label"],
+        "protected_phone": device.get("protected_phone", ""),
+        "guardian_name": members[0]["name"] if len(members) == 1 else f"{len(members)} Family Members",
         "severity": verdict.severity,
         "risk_score": verdict.risk_score,
         "scam_archetype": verdict.scam_archetype.value,
@@ -376,39 +467,23 @@ async def dispatch_guardian_alert(
         "action_url": f"/?guardian_device={device_id}&alert={alert_id}",
     }
 
-    channels_used: List[str] = ["guardian_inbox"]
+    archetype_label = verdict.scam_archetype.value.replace("_", " ")
+    msg_body = (
+        f"CYBERGUARD GUARDIAN ALERT [{verdict.severity} {verdict.risk_score}/100]\n"
+        f"Protected User: {device['protected_label']} | {archetype_label}\n"
+        f"Context: {context_text[:200]}\n"
+        f"Action: Call {device['protected_label']} immediately. Tell them NOT to pay, share OTP, or install APKs.\n"
+        f"Verify: {verdict.verification_url or settings.SERVER_PUBLIC_URL}"
+    )
 
-    # Tier 0: Instant WebSocket stream to any active Guardian tab
-    try:
-        await ws_manager.broadcast_step(f"guardian:{device_id}", {"type": "guardian_alert", "alert": payload})
-        channels_used.append("websocket_live")
-    except Exception:
-        pass
-
-    # Tier 1: Primary Web Push (VAPID)
-    push_ok = False
-    if guardian.get("push_subscription_json"):
-        push_ok = await _send_web_push(guardian["push_subscription_json"], payload, is_critical)
-        if push_ok:
-            channels_used.append("web_push")
-
-    # Tier 2 / 3: Escalate to Twilio WhatsApp -> SMS on CRITICAL/DANGER or if Web Push fails
-    if is_critical or not push_ok:
-        archetype_label = verdict.scam_archetype.value.replace("_", " ")
-        msg_body = (
-            f"CYBERGUARD GUARDIAN ALERT [{verdict.severity} {verdict.risk_score}/100]\n"
-            f"Protected User: {guardian['protected_label']} | {archetype_label}\n"
-            f"Context: {context_text[:200]}\n"
-            f"Action: Call {guardian['protected_label']} immediately. Tell them NOT to pay, share OTP, or install APKs.\n"
-            f"Verify: {verdict.verification_url or settings.SERVER_PUBLIC_URL}"
-        )
-        wa_ok = await send_twilio_message(guardian["guardian_phone"], msg_body, use_whatsapp=True)
-        if wa_ok:
-            channels_used.append("twilio_whatsapp")
-        else:
-            sms_ok = await send_twilio_message(guardian["guardian_phone"], msg_body, use_whatsapp=False)
-            if sms_ok:
-                channels_used.append("twilio_sms")
+    channels_used, member_results = await _fan_out_to_members(
+        device=device,
+        members=members,
+        payload=payload,
+        is_critical=is_critical,
+        msg_body=msg_body,
+    )
+    payload["member_results"] = member_results
 
     record_guardian_alert(
         alert_id=alert_id,
@@ -420,5 +495,64 @@ async def dispatch_guardian_alert(
         payload=payload,
         delivery_channels=channels_used,
     )
-    logger.info(f"Guardian alert {alert_id} logged for device {device_id} via {channels_used}")
+    logger.info(
+        f"Guardian alert {alert_id} fanned out to {len(members)} member(s) for {device_id} via {channels_used}"
+    )
     return payload
+
+
+async def dispatch_test_alert(
+    device_id: str,
+    member_id: Optional[str] = None,
+) -> Optional[Dict[str, Any]]:
+    """Sends a harmless verification alert using the exact same fan-out as real threats."""
+    device = get_protected_device(device_id)
+    if not device or device.get("is_paused"):
+        return None
+    members = get_active_members_with_subscriptions(device_id, severity="DANGER", member_id=member_id)
+    if not members:
+        return None
+
+    alert_id = f"ALRT-TEST-{uuid.uuid4().hex[:6].upper()}"
+    payload: Dict[str, Any] = {
+        "alert_id": alert_id,
+        "device_id": device_id,
+        "session_id": "CG-TEST",
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "protected_user_label": device["protected_label"],
+        "protected_phone": device.get("protected_phone", ""),
+        "guardian_name": members[0]["name"] if len(members) == 1 else f"{len(members)} Family Members",
+        "severity": "DANGER",
+        "risk_score": 92,
+        "scam_archetype": "REMOTE_ACCESS_SCAM",
+        "modality": "test",
+        "raw_context": "TEST ALERT: Simulated scam warning verifying instant Family Circle delivery.",
+        "indicators": {"remote_tools": ["AnyDesk"], "phone_numbers": ["+919876543210"]},
+        "top_reasons": ["Verification check triggered from CyberGuard Family Circle settings."],
+        "action_url": f"/?guardian_device={device_id}&alert={alert_id}",
+    }
+    msg_body = (
+        f"CYBERGUARD TEST ALERT: Real-time protection is active for {device['protected_label']}. "
+        "No action needed."
+    )
+
+    channels_used, member_results = await _fan_out_to_members(
+        device=device,
+        members=members,
+        payload=payload,
+        is_critical=True,
+        msg_body=msg_body,
+    )
+    payload["member_results"] = member_results
+
+    record_guardian_alert(
+        alert_id=alert_id,
+        device_id=device_id,
+        session_id="CG-TEST",
+        severity="DANGER",
+        risk_score=92,
+        scam_archetype="REMOTE_ACCESS_SCAM",
+        payload=payload,
+        delivery_channels=channels_used,
+    )
+    return {"status": "sent", "alert_id": alert_id, "channels": channels_used, "members": member_results}
